@@ -1,0 +1,337 @@
+{
+  "snapshot_sha256": "72df62e2518e5185fbe78297fcfbdb138717cb507222a83c05ae6c6841264d6a",
+  "run": "target_geometry_full_seed_42_eta_10_B_32_0662f90441",
+  "local_torch_version": "2.12.1",
+  "device": "cpu",
+  "threads": 4,
+  "kl_only": {
+    "fp32_KL": {
+      "loss": 3.925902420823262e+35,
+      "logvar_max": 86.96775817871094,
+      "scale": 1.0,
+      "gradients": {
+        "encoder.conv.0.lora_A": {
+          "nonfinite": 7,
+          "absmax_unscaled": 3.364440020330858e+38
+        },
+        "encoder.conv.0.lora_B": {
+          "nonfinite": 5,
+          "absmax_unscaled": 2.8976261656160922e+38
+        },
+        "encoder.conv.2.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 1.96838224549227e+37
+        },
+        "encoder.conv.2.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 7.949815307735395e+36
+        },
+        "encoder.conv.4.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.2212605712905435e+36
+        },
+        "encoder.conv.4.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 8.41690145379909e+36
+        },
+        "encoder.conv.6.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 1.0349641420894862e+36
+        },
+        "encoder.conv.6.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 3.146588940549116e+36
+        },
+        "encoder.fc_mean.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 4.0522990226745605
+        },
+        "encoder.fc_mean.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 42.24554443359375
+        },
+        "encoder.fc_log_variance.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.9175404415626214e+35
+        },
+        "encoder.fc_log_variance.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.4807133767793107e+37
+        }
+      },
+      "all_gradients_finite": false
+    },
+    "fp64_KL": {
+      "loss": 3.9258612877778055e+35,
+      "logvar_max": 86.9677479031603,
+      "scale": 1.0,
+      "gradients": {
+        "encoder.conv.0.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 3.851604856096351e+38
+        },
+        "encoder.conv.0.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 4.710166438251017e+38
+        },
+        "encoder.conv.2.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 1.9683618931974254e+37
+        },
+        "encoder.conv.2.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 7.949729003633907e+36
+        },
+        "encoder.conv.4.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.2212375051628352e+36
+        },
+        "encoder.conv.4.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 8.416816316263897e+36
+        },
+        "encoder.conv.6.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 1.0349537005956317e+36
+        },
+        "encoder.conv.6.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 3.14656150346074e+36
+        },
+        "encoder.fc_mean.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 4.052301178530877
+        },
+        "encoder.fc_mean.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 42.2455199495568
+        },
+        "encoder.fc_log_variance.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.917510686979689e+35
+        },
+        "encoder.fc_log_variance.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.480686815522776e+37
+        }
+      },
+      "all_gradients_finite": true,
+      "unscaled_global_norm": 2.0869484587449857e+39,
+      "first_B_entries_exceeding_float32_limit": 5,
+      "first_A_entries_exceeding_float32_limit": 7,
+      "largest_raw_gradient": 4.710166438251017e+38
+    },
+    "fp32_KL_scaled": {
+      "loss": 3.925902420823262e+35,
+      "logvar_max": 86.96775817871094,
+      "scale": 1.52587890625e-05,
+      "gradients": {
+        "encoder.conv.0.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 3.851644998364751e+38
+        },
+        "encoder.conv.0.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 4.710216434111393e+38
+        },
+        "encoder.conv.2.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 1.96838224549227e+37
+        },
+        "encoder.conv.2.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 7.949815307735395e+36
+        },
+        "encoder.conv.4.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.2212605712905435e+36
+        },
+        "encoder.conv.4.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 8.41690145379909e+36
+        },
+        "encoder.conv.6.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 1.0349641420894862e+36
+        },
+        "encoder.conv.6.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 3.146588940549116e+36
+        },
+        "encoder.fc_mean.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 4.0522990226745605
+        },
+        "encoder.fc_mean.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 42.24554443359375
+        },
+        "encoder.fc_log_variance.lora_A": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.9175404415626214e+35
+        },
+        "encoder.fc_log_variance.lora_B": {
+          "nonfinite": 0,
+          "absmax_unscaled": 2.4807133767793107e+37
+        }
+      },
+      "all_gradients_finite": true,
+      "unscaled_global_norm": 2.08697026915131e+39,
+      "vs_FP64": {
+        "encoder.conv.0.lora_A": {
+          "relative_L2_error": 1.0487912965127949e-05,
+          "cosine": 0.9999999999999928
+        },
+        "encoder.conv.0.lora_B": {
+          "relative_L2_error": 1.0378353697518488e-05,
+          "cosine": 0.9999999999999769
+        },
+        "encoder.conv.2.lora_A": {
+          "relative_L2_error": 1.0380298000950822e-05,
+          "cosine": 0.9999999999999696
+        },
+        "encoder.conv.2.lora_B": {
+          "relative_L2_error": 1.0535852366518721e-05,
+          "cosine": 0.9999999999999568
+        },
+        "encoder.conv.4.lora_A": {
+          "relative_L2_error": 1.041086969268281e-05,
+          "cosine": 0.9999999999998836
+        },
+        "encoder.conv.4.lora_B": {
+          "relative_L2_error": 1.0278603649957132e-05,
+          "cosine": 0.9999999999999449
+        },
+        "encoder.conv.6.lora_A": {
+          "relative_L2_error": 1.0106981442688532e-05,
+          "cosine": 0.9999999999999512
+        },
+        "encoder.conv.6.lora_B": {
+          "relative_L2_error": 1.1743425763449791e-05,
+          "cosine": 0.9999999999834819
+        },
+        "encoder.fc_mean.lora_A": {
+          "relative_L2_error": 2.8576042720249326e-06,
+          "cosine": 0.9999999999962219
+        },
+        "encoder.fc_mean.lora_B": {
+          "relative_L2_error": 3.1231977835285677e-06,
+          "cosine": 0.9999999999960133
+        },
+        "encoder.fc_log_variance.lora_A": {
+          "relative_L2_error": 1.2055381875474731e-05,
+          "cosine": 0.9999999999772473
+        },
+        "encoder.fc_log_variance.lora_B": {
+          "relative_L2_error": 1.038135069242107e-05,
+          "cosine": 0.9999999999976867
+        }
+      }
+    }
+  },
+  "approximate_last_step_reversal": {
+    "captured": {
+      "training_images": {
+        "mean_maxabs": 29.51240889995551,
+        "logvar_max": 86.9677479031603,
+        "logvar_quantiles": [
+          0.15278282082157757,
+          2.415723333521153,
+          8.527022655166508,
+          16.824051646484826,
+          22.406296606494465,
+          42.530338218670046
+        ],
+        "count_above_40": 25,
+        "count_above_80": 2
+      },
+      "geometry_images": {
+        "mean_maxabs": 28.707474233234407,
+        "logvar_max": 81.6457268446245,
+        "logvar_quantiles": [
+          -0.18903404963843,
+          1.7104964577282589,
+          9.120177549992075,
+          15.12328128149679,
+          25.527141657899687,
+          68.56730118400127
+        ],
+        "count_above_40": 18,
+        "count_above_80": 2
+      }
+    },
+    "approximately_before_last_Adam_update": {
+      "training_images": {
+        "mean_maxabs": 3.360142808880429,
+        "logvar_max": 0.25325157035851104,
+        "logvar_quantiles": [
+          -3.336936285491922,
+          -2.0004208023132417,
+          -0.4179220888644107,
+          -0.047058178825526785,
+          -0.007796860699655042,
+          0.06922990162880172
+        ],
+        "count_above_40": 0,
+        "count_above_80": 0
+      },
+      "geometry_images": {
+        "mean_maxabs": 3.46627230005729,
+        "logvar_max": 0.23475147394368115,
+        "logvar_quantiles": [
+          -3.2960330282463626,
+          -1.6224153080971302,
+          -0.34981093367625116,
+          -0.04136021489480981,
+          -0.0041754579142437645,
+          0.11724419789573225
+        ],
+        "count_above_40": 0,
+        "count_above_80": 0
+      }
+    }
+  },
+  "full_primal_controlled_probe": {
+    "FP32_unscaled": {
+      "noise": "Fixed CPU FP32 noise promoted to the probe dtype; NOT the original CUDA draw.",
+      "loss": 3.925902420823262e+35,
+      "scale": 1.0,
+      "all_gradients_finite": false,
+      "nonfinite_parameters": [
+        "encoder.conv.0.lora_A",
+        "encoder.conv.0.lora_B"
+      ]
+    },
+    "FP64_clipped_reference": {
+      "noise": "Fixed CPU FP32 noise promoted to the probe dtype; NOT the original CUDA draw.",
+      "loss": 3.9258612877778055e+35,
+      "scale": 1.0,
+      "all_gradients_finite": true,
+      "nonfinite_parameters": [],
+      "clipped_global_norm": 99.99999999999969,
+      "optimizer_state_finite": true,
+      "dual_fraction_after_step": 1.0,
+      "next_same_batch_logvar_max": 0.39045949991831963,
+      "next_same_batch_VAE_loss": 149.81187832911036
+    },
+    "FP32_scaled_clipped": {
+      "noise": "Fixed CPU FP32 noise promoted to the probe dtype; NOT the original CUDA draw.",
+      "loss": 3.925902420823262e+35,
+      "scale": 1.52587890625e-05,
+      "all_gradients_finite": true,
+      "nonfinite_parameters": [],
+      "unscaled_gradient_norm_in_FP64": 2.0869702691513132e+39,
+      "clipped_global_norm": 100.00000441751926,
+      "optimizer_state_finite": true,
+      "dual_fraction_after_step": 1.0,
+      "next_same_batch_logvar_max": 0.3904591500759125,
+      "next_same_batch_VAE_loss": 149.81187438964844
+    },
+    "comparison": {
+      "clipped_gradient_relative_L2_error": 1.7890678409893095e-07,
+      "clipped_gradient_cosine": 0.9999999999999871,
+      "max_parameter_difference_after_step": 7.215685002837091e-07
+    }
+  },
+  "joint_scaling_identity_cases": "Zero, sub-cap and super-FP32-range: passed within 1e-14 relative/absolute tolerance."
+}

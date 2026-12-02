@@ -1,0 +1,435 @@
+{
+  "audit_date": "2026-11-04",
+  "ablation_models_with_events": 218,
+  "regularized_ablation_models": 213,
+  "standalone_regularized_models": 4,
+  "standalone_baselines_compared": 1,
+  "all_zero_regularized_models": 0,
+  "hinge_checks": {
+    "logged_train_validation_pairs": 64504,
+    "exact_mismatches_with_max_logged_violation_zero": 0,
+    "max_abs_difference_from_logged_distortion_minus_tolerance": 2.2351741790771484e-08
+  },
+  "groups": [
+    {
+      "root": "ablations/vae_mnist_emnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "full",
+      "models": 54,
+      "logged_epoch_range": [
+        160,
+        160
+      ],
+      "train_hinge": {
+        "records": 8640,
+        "positive": 8640,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.033511802554130554,
+        "max": 0.2471970170736313
+      },
+      "validation_hinge": {
+        "records": 8640,
+        "positive": 8640,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.0376516655087471,
+        "max": 0.23424963653087616
+      },
+      "dual_multiplier": {
+        "records": 8640,
+        "positive": 8640,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.04663190245628357,
+        "max": 100000.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_emnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "source_only",
+      "models": 1,
+      "logged_epoch_range": [
+        160,
+        160
+      ],
+      "train_hinge": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.0820353552699089,
+        "max": 0.16365864872932434
+      },
+      "validation_hinge": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.08261551707983017,
+        "max": 0.13904207944869995
+      },
+      "dual_multiplier": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 49.09759521484375,
+        "max": 100.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_emnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "target_only",
+      "models": 54,
+      "logged_epoch_range": [
+        160,
+        160
+      ],
+      "train_hinge": {
+        "records": 8640,
+        "positive": 5398,
+        "zero": 3242,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.15096934139728546
+      },
+      "validation_hinge": {
+        "records": 8640,
+        "positive": 7844,
+        "zero": 796,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.10095377266407013
+      },
+      "dual_multiplier": {
+        "records": 8640,
+        "positive": 8541,
+        "zero": 99,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 100000.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "full",
+      "models": 72,
+      "logged_epoch_range": [
+        160,
+        160
+      ],
+      "train_hinge": {
+        "records": 11520,
+        "positive": 7604,
+        "zero": 3916,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.29097506403923035
+      },
+      "validation_hinge": {
+        "records": 11520,
+        "positive": 11181,
+        "zero": 339,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.2956014573574066
+      },
+      "dual_multiplier": {
+        "records": 11520,
+        "positive": 11477,
+        "zero": 43,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 100000.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "source_only",
+      "models": 1,
+      "logged_epoch_range": [
+        160,
+        160
+      ],
+      "train_hinge": {
+        "records": 160,
+        "positive": 47,
+        "zero": 113,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.12932153046131134
+      },
+      "validation_hinge": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.006259516812860966,
+        "max": 0.1120404377579689
+      },
+      "dual_multiplier": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 12.009472846984863,
+        "max": 100.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "target_only",
+      "models": 1,
+      "logged_epoch_range": [
+        160,
+        160
+      ],
+      "train_hinge": {
+        "records": 160,
+        "positive": 36,
+        "zero": 124,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.10152067244052887
+      },
+      "validation_hinge": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.001682241098023951,
+        "max": 0.06589742004871368
+      },
+      "dual_multiplier": {
+        "records": 160,
+        "positive": 160,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 27.382526397705078,
+        "max": 100.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_upper_emnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "full",
+      "models": 7,
+      "logged_epoch_range": [
+        16,
+        200
+      ],
+      "train_hinge": {
+        "records": 1038,
+        "positive": 1038,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.06358354538679123,
+        "max": 0.13299831748008728
+      },
+      "validation_hinge": {
+        "records": 1038,
+        "positive": 1038,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.06588006019592285,
+        "max": 0.13321398198604584
+      },
+      "dual_multiplier": {
+        "records": 1038,
+        "positive": 1038,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.5956869125366211,
+        "max": 72.1544418334961
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_upper_emnist_target_geometry",
+      "model_learning_rate": 0.001,
+      "clipping_enabled": false,
+      "view": "target_only",
+      "models": 7,
+      "logged_epoch_range": [
+        12,
+        200
+      ],
+      "train_hinge": {
+        "records": 921,
+        "positive": 275,
+        "zero": 646,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.06638824194669724
+      },
+      "validation_hinge": {
+        "records": 921,
+        "positive": 765,
+        "zero": 156,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.03956514224410057
+      },
+      "dual_multiplier": {
+        "records": 921,
+        "positive": 760,
+        "zero": 161,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 11.484119415283203
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_upper_emnist_target_geometry",
+      "model_learning_rate": 0.01,
+      "clipping_enabled": false,
+      "view": "full",
+      "models": 7,
+      "logged_epoch_range": [
+        9,
+        9
+      ],
+      "train_hinge": {
+        "records": 63,
+        "positive": 63,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.0482657328248024,
+        "max": 0.12171987444162369
+      },
+      "validation_hinge": {
+        "records": 63,
+        "positive": 63,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.051812320947647095,
+        "max": 0.12323310971260071
+      },
+      "dual_multiplier": {
+        "records": 63,
+        "positive": 63,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 6.3132643699646,
+        "max": 100.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_upper_emnist_target_geometry",
+      "model_learning_rate": 0.01,
+      "clipping_enabled": false,
+      "view": "target_only",
+      "models": 6,
+      "logged_epoch_range": [
+        9,
+        9
+      ],
+      "train_hinge": {
+        "records": 54,
+        "positive": 48,
+        "zero": 6,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.03181944042444229
+      },
+      "validation_hinge": {
+        "records": 54,
+        "positive": 54,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.0008253951091319323,
+        "max": 0.019135786220431328
+      },
+      "dual_multiplier": {
+        "records": 54,
+        "positive": 54,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 1.4634543657302856,
+        "max": 100.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_upper_emnist_target_geometry_clipped",
+      "model_learning_rate": 0.01,
+      "clipping_enabled": true,
+      "view": "full",
+      "models": 2,
+      "logged_epoch_range": [
+        41,
+        153
+      ],
+      "train_hinge": {
+        "records": 194,
+        "positive": 194,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.10969937592744827,
+        "max": 0.14368274807929993
+      },
+      "validation_hinge": {
+        "records": 194,
+        "positive": 194,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.11154849082231522,
+        "max": 0.14577583968639374
+      },
+      "dual_multiplier": {
+        "records": 194,
+        "positive": 194,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.6674991250038147,
+        "max": 10.0
+      }
+    },
+    {
+      "root": "ablations/vae_mnist_upper_emnist_target_geometry_clipped",
+      "model_learning_rate": 0.01,
+      "clipping_enabled": true,
+      "view": "target_only",
+      "models": 1,
+      "logged_epoch_range": [
+        149,
+        149
+      ],
+      "train_hinge": {
+        "records": 149,
+        "positive": 100,
+        "zero": 49,
+        "models_always_zero": 0,
+        "min": 0.0,
+        "max": 0.03143490105867386
+      },
+      "validation_hinge": {
+        "records": 149,
+        "positive": 149,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.0010835073189809918,
+        "max": 0.021441111341118813
+      },
+      "dual_multiplier": {
+        "records": 149,
+        "positive": 149,
+        "zero": 0,
+        "models_always_zero": 0,
+        "min": 0.17509238421916962,
+        "max": 3.1617038249969482
+      }
+    }
+  ]
+}
