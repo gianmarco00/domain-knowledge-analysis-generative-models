@@ -14,12 +14,10 @@ ablation:
   - 100.0
   - 1000.0
   - 10000.0
-  - 100000.0
   geometry_batch_sizes:
   - 32
   - 64
   - 128
-  - 256
   dual_learning_rates:
   - 0.001
   - 0.01

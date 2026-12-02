@@ -1,0 +1,98 @@
+selection_rules:
+  full_reconstruction: minimum validation target MSE; ties prefer lower test FID
+  target_only_reconstruction: maximum equal-weight mean of same-seed LoRA-relative
+    test target MSE and FID improvements; ties prefer lower FID
+  full_generation: minimum test target FID among full models; ties prefer lower test
+    target MSE
+  target_only_generation: minimum test target FID among target-only models; ties prefer
+    lower test target MSE
+target_only_balanced_improvement_percent: 1.2876230397105475
+models:
+  full_reconstruction:
+    model_id: 8e4775071d
+    model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_32_8e4775071d
+    config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_32_8e4775071d/config.yaml
+    seed: 42
+    eta: 10.0
+    mode: target_geometry
+    view: full
+    geometry_batch_size: 32
+    dual_learning_rate: 0.1
+    validation_base_target_mse: 0.03706639000599205
+    validation_base_source_mse: 0.007828303317228953
+    validation_adapted_target_mse: 0.009124800162442699
+    validation_adapted_source_mse: 0.024713221470514933
+    validation_target_gain: 0.02794158984354935
+    validation_source_degradation: 0.01688491815328598
+    test_base_target_mse: 0.03647987717321107
+    test_base_source_mse: 0.007944586424529552
+    test_adapted_target_mse: 0.009069382459855316
+    test_adapted_source_mse: 0.024430936485528947
+    test_target_gain: 0.027410494713355757
+    test_source_degradation: 0.016486350060999397
+    test_target_fid: 23.717567443847656
+    fid_seed: 123
+    checkpoint_hash: 9e20230d59bbe15423a3e248ee34974b843d8ea5c9d7bb364e61bb3e7e21865c
+    fid_key: bf7c0c7c8a38da217fe734650d8008a0fe4b5459728a825358c125d563dd4dcd
+    source_tolerance: 0.035721140637178905
+    calibration_standard_error: 0.0005218627724710045
+    dual_multiplier: 10.0
+  target_only_reconstruction: &id001
+    model_id: 51a594cd3a
+    model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_target_only_seed_42_eta_1000_B_32_51a594cd3a
+    config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_target_only_seed_42_eta_1000_B_32_51a594cd3a/config.yaml
+    seed: 42
+    eta: 1000.0
+    mode: target_geometry
+    view: target_only
+    geometry_batch_size: 32
+    dual_learning_rate: 0.001
+    validation_base_target_mse: 0.037066390032770125
+    validation_base_source_mse: 0.007828303317228953
+    validation_adapted_target_mse: 0.009154866818308717
+    validation_adapted_source_mse: 0.025053633352120717
+    validation_target_gain: 0.027911523214461408
+    validation_source_degradation: 0.017225330034891764
+    test_base_target_mse: 0.03647987717321107
+    test_base_source_mse: 0.007944586424529552
+    test_adapted_target_mse: 0.009093582982942562
+    test_adapted_source_mse: 0.02480393408536911
+    test_target_gain: 0.027386294190268508
+    test_source_degradation: 0.01685934766083956
+    test_target_fid: 24.215539932250977
+    fid_seed: 123
+    checkpoint_hash: 3edd9b0986bc0bccf48781f4cf0f43aab3004b6907f5221ca1d65f99c0f13d95
+    fid_key: bf7c0c7c8a38da217fe734650d8008a0fe4b5459728a825358c125d563dd4dcd
+    source_tolerance: 0.035721140637178905
+    calibration_standard_error: 0.0005218627724710045
+    dual_multiplier: 0.00468012438795995
+  full_generation:
+    model_id: 846c9482ab
+    model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_64_846c9482ab
+    config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_64_846c9482ab/config.yaml
+    seed: 42
+    eta: 10.0
+    mode: target_geometry
+    view: full
+    geometry_batch_size: 64
+    dual_learning_rate: 0.001
+    validation_base_target_mse: 0.03706639000599205
+    validation_base_source_mse: 0.007828303317228953
+    validation_adapted_target_mse: 0.009170606055385293
+    validation_adapted_source_mse: 0.024765335083007812
+    validation_target_gain: 0.02789578395060676
+    validation_source_degradation: 0.01693703176577886
+    test_base_target_mse: 0.03647987717321107
+    test_base_source_mse: 0.007944586424529552
+    test_adapted_target_mse: 0.00911361448324461
+    test_adapted_source_mse: 0.02445613922178745
+    test_target_gain: 0.02736626268996646
+    test_source_degradation: 0.016511552797257897
+    test_target_fid: 23.71355438232422
+    fid_seed: 123
+    checkpoint_hash: aeee0d51fd629edffaed1bc33146e11ae26ef2f0b16cf4e3fc36a039c73f42a9
+    fid_key: bf7c0c7c8a38da217fe734650d8008a0fe4b5459728a825358c125d563dd4dcd
+    source_tolerance: 0.041664074087748304
+    calibration_standard_error: 0.0004998143737435891
+    dual_multiplier: 10.0
+  target_only_generation: *id001

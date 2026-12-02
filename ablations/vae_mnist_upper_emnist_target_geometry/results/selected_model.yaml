@@ -1,0 +1,30 @@
+selection: minimum validation target reconstruction MSE among full-view runs
+selected_model:
+  model_id: 8e4775071d
+  model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_32_8e4775071d
+  config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_32_8e4775071d/config.yaml
+  seed: 42
+  eta: 10.0
+  mode: target_geometry
+  view: full
+  geometry_batch_size: 32
+  dual_learning_rate: 0.1
+  validation_base_target_mse: 0.03706639000599205
+  validation_base_source_mse: 0.007828303317228953
+  validation_adapted_target_mse: 0.009124800162442699
+  validation_adapted_source_mse: 0.024713221470514933
+  validation_target_gain: 0.02794158984354935
+  validation_source_degradation: 0.01688491815328598
+  test_base_target_mse: 0.03647987717321107
+  test_base_source_mse: 0.007944586424529552
+  test_adapted_target_mse: 0.009069382459855316
+  test_adapted_source_mse: 0.024430936485528947
+  test_target_gain: 0.027410494713355757
+  test_source_degradation: 0.016486350060999397
+  test_target_fid: 23.717567443847656
+  fid_seed: 123
+  checkpoint_hash: 9e20230d59bbe15423a3e248ee34974b843d8ea5c9d7bb364e61bb3e7e21865c
+  fid_key: bf7c0c7c8a38da217fe734650d8008a0fe4b5459728a825358c125d563dd4dcd
+  source_tolerance: 0.035721140637178905
+  calibration_standard_error: 0.0005218627724710045
+  dual_multiplier: 10.0
