@@ -155,6 +155,45 @@ Set `best_model: null` for automatic selection. The override selects the specifi
 
 The FID criterion uses held-out test images, so choosing a model with it makes the test set part of model selection. Use a separate final evaluation set if an unbiased final test is needed.
 
+### Repeat selected configurations across tasks and seeds
+
+Use the [selected MNIST transfer YAML](config/ablation_vae_mnist_selected_seeds.yaml)
+to repeat nine saved configurations and one vanilla LoRA benchmark per task
+on seeds 17 and 73. Each entry identifies a scored model by its study directory
+and model ID. The runner reads its saved training YAML and changes only the seed
+and run directory. All tasks use the same FID seed.
+
+```bash
+./.venv/bin/python scripts/run_selected_ablation.py config/ablation_vae_mnist_selected_seeds.yaml --plan
+./.venv/bin/python scripts/run_selected_ablation.py config/ablation_vae_mnist_selected_seeds.yaml
+```
+
+The runner reuses completed checkpoints and matching local scores when restarted.
+The output directory contains `results/metrics.csv` with individual seed scores
+and their origins, `results/summary.csv` with numeric means and sample standard
+deviations, and `results/summary.png` with one row per configuration and vanilla
+LoRA benchmark. The summary combines the two new runs with the recorded
+seed-42 scores. It uses the seed-42 vanilla result from each task's target geometry
+study. MSE is stored in its original units in both CSVs and displayed in
+units of 10⁻³ in the PNG.
+
+On Thor, run from the synced repository root inside the CUDA environment used
+for the earlier ablations. `--plan` reads the tracked seed-42 metrics and model
+YAMLs. Those old adapted checkpoints can stay on the machine where they were
+trained. The new runs use the pretrained MNIST checkpoint recorded in the model
+YAMLs and Thor's existing datasets.
+
+```bash
+export PYTHONPATH="$PWD/src${PYTHONPATH:+:$PYTHONPATH}"
+export MPLBACKEND=Agg OMP_NUM_THREADS=4
+python -c 'import torch; from torchmetrics.image.fid import FrechetInceptionDistance; assert torch.cuda.is_available(), "CUDA is unavailable"; print(torch.cuda.get_device_name(0))'
+python scripts/run_selected_ablation.py config/ablation_vae_mnist_selected_seeds.yaml --plan
+mkdir -p ablations/vae_mnist_selected_seeds
+set -o pipefail
+python -u scripts/run_selected_ablation.py config/ablation_vae_mnist_selected_seeds.yaml \
+  2>&1 | tee -a ablations/vae_mnist_selected_seeds/run.log
+```
+
 ## Lines datasets
 
 To compare source images and training transformations, open `notebooks/visualize_transformed_dataset.ipynb` and set `DATASET` to `"mnist"`, `"lines_dataset"`, or `"vertical_lines_dataset"` in the settings cell. The same dataset choices are available in `notebooks/visualize_regularizer_strength.ipynb`; it reports any transformations that do not change the selected anchors and skips them during calibration.

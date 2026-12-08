@@ -1,0 +1,31 @@
+# Repeat the chosen seed-42 runs exactly, with a new seed and output directory.
+# Study paths point to the saved metrics and model YAMLs used as references.
+selected_ablation:
+  output_dir: ablations/vae_mnist_selected_seeds
+  reference_seed: 42
+  seeds: [17, 73]
+  parallel_models: 1
+  fid_seed: 123
+  fid_batch_size: 512
+  tasks:
+    rotated_mnist:
+      label: MNIST → rotated MNIST
+      benchmark: {study: ablations/vae_mnist_target_geometry, model_id: '08409eae5f'}
+      candidates:
+        3: {study: ablations/vae_mnist_rotated_mnist_output_gram_unnormalized, model_id: '7798151e4d'}
+        6: {study: ablations/vae_mnist_target_geometry, model_id: 'c796fe2858'}
+        7: {study: ablations/vae_mnist_target_geometry, model_id: '8634b3b4c3'}
+        9: {study: ablations/vae_mnist_target_geometry, model_id: '7d720bb87b'}
+    upper_emnist:
+      label: MNIST → upper EMNIST
+      benchmark: {study: ablations/vae_mnist_upper_emnist_target_geometry, model_id: 'e4f4f2091f'}
+      candidates:
+        10: {study: ablations/vae_mnist_upper_emnist_target_geometry, model_id: '8e4775071d'}
+        12: {study: ablations/vae_mnist_upper_emnist_target_geometry, model_id: '51a594cd3a'}
+    emnist:
+      label: MNIST → EMNIST
+      benchmark: {study: ablations/vae_mnist_emnist_target_geometry, model_id: '7a8f6b6d57'}
+      candidates:
+        14: {study: ablations/vae_mnist_emnist_output_gram, model_id: '8174623304'}
+        16: {study: ablations/vae_mnist_emnist_target_geometry, model_id: '45748f7543'}
+        18: {study: ablations/vae_mnist_emnist_target_geometry, model_id: 'cb7e74907c'}
