@@ -1,0 +1,95 @@
+target_gain_fraction: 0.99
+ordinary_target_gain: 0.03011970886339744
+required_target_gain: 0.029818511774763464
+max_fid_increase_fraction: 0.12
+max_fid_by_seed:
+  '42': 25.459193115234378
+num_fid_eligible_models: 49
+best_regularized_target_gain: 0.030190649069845678
+best_regularized_target_fraction: 1.0023552753039537
+num_eligible_models: 46
+manual_best_model: null
+automatic_best_overall_model_id: 7ad12ad40b
+qualitative_selection: best_overall
+models:
+  best_target_gain:
+    model_id: 1b9fe6d6ec
+    model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_1_M_7_s_0.75_1b9fe6d6ec
+    config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_1_M_7_s_0.75_1b9fe6d6ec/config.yaml
+    seed: 42
+    eta: 1.0
+    mode: output_gram
+    m: 7
+    s: 0.75
+    subset: horizontal_translation+vertical_translation+isotropic_scale+aspect_ratio_deformation+diagonal_shear+vertical_shear+stroke_thickness
+    extra_run: false
+    validation_base_target_mse: 0.041170252362887065
+    validation_base_source_mse: 0.007828324809670448
+    validation_adapted_target_mse: 0.010979603293041389
+    validation_adapted_source_mse: 0.021600580275058748
+    validation_target_gain: 0.030190649069845678
+    validation_source_degradation: 0.0137722554653883
+    test_base_target_mse: 0.04139423593878746
+    test_base_source_mse: 0.007944637133181096
+    test_adapted_target_mse: 0.01103108724206686
+    test_adapted_source_mse: 0.021262661585211753
+    test_target_gain: 0.030363148696720597
+    test_source_degradation: 0.013318024452030657
+    test_target_fid: 22.127859115600586
+    fid_seed: 123
+    checkpoint_hash: 1d681693efcee1bcdc93595da6624c4058a01b0335031cefc35bafc885dd248c
+    fid_key: 0103b59fa729389014b92d300141d29bde795d2d82684c604763874ff9a6e62c
+  best_source_degradation:
+    model_id: 06a1d4daa2
+    model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_100000_M_5_s_0.5_06a1d4daa2
+    config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_100000_M_5_s_0.5_06a1d4daa2/config.yaml
+    seed: 42
+    eta: 100000.0
+    mode: output_gram
+    m: 5
+    s: 0.5
+    subset: horizontal_translation+vertical_translation+isotropic_scale+aspect_ratio_deformation+diagonal_shear
+    extra_run: false
+    validation_base_target_mse: 0.041170252362887065
+    validation_base_source_mse: 0.007828324809670448
+    validation_adapted_target_mse: 0.01169240277260542
+    validation_adapted_source_mse: 0.017605063378810883
+    validation_target_gain: 0.029477849590281643
+    validation_source_degradation: 0.009776738569140435
+    test_base_target_mse: 0.04139423593878746
+    test_base_source_mse: 0.00794463712722063
+    test_adapted_target_mse: 0.01174038928002119
+    test_adapted_source_mse: 0.017409497666358947
+    test_target_gain: 0.02965384665876627
+    test_source_degradation: 0.009464860539138316
+    test_target_fid: 24.715967178344727
+    fid_seed: 123
+    checkpoint_hash: fdce9928bbd10c531e61c78ca21d7150c190c1b213a5bba3df43cdac5001a098
+    fid_key: 0103b59fa729389014b92d300141d29bde795d2d82684c604763874ff9a6e62c
+  best_overall:
+    model_id: 7ad12ad40b
+    model_dir: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_100000_M_20_s_0.75_7ad12ad40b
+    config_path: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_100000_M_20_s_0.75_7ad12ad40b/config.yaml
+    seed: 42
+    eta: 100000.0
+    mode: output_gram
+    m: 20
+    s: 0.75
+    subset: horizontal_translation+vertical_translation+isotropic_scale+aspect_ratio_deformation+diagonal_shear+vertical_shear+stroke_thickness+gaussian_blur+contrast+rotation+gamma_correction+binarization+horizontal_wave+vertical_wave+perspective+vertical_perspective+swirl+radial_bulge+sharpen+vignette
+    extra_run: false
+    validation_base_target_mse: 0.04117025231321653
+    validation_base_source_mse: 0.007828324804703395
+    validation_adapted_target_mse: 0.011264229776958625
+    validation_adapted_source_mse: 0.017767097969849904
+    validation_target_gain: 0.029906022536257904
+    validation_source_degradation: 0.009938773165146509
+    test_base_target_mse: 0.04139423593878746
+    test_base_source_mse: 0.00794463712722063
+    test_adapted_target_mse: 0.011321452431380748
+    test_adapted_source_mse: 0.017454142117500304
+    test_target_gain: 0.030072783507406713
+    test_source_degradation: 0.009509504990279673
+    test_target_fid: 22.687355041503906
+    fid_seed: 123
+    checkpoint_hash: 98551482dcdbeb72822034e0b8637d806a02c33e9093b0c83b1fdd62a44abbc5
+    fid_key: 0103b59fa729389014b92d300141d29bde795d2d82684c604763874ff9a6e62c
