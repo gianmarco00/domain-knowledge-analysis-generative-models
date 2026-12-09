@@ -1,0 +1,56 @@
+# Same output-Gram sweep as ablation_vae_mnist.yaml (rotated MNIST) and
+# ablation_vae_mnist_emnist_output_gram.yaml (EMNIST), run against uppercase EMNIST
+# (B, G, I, L, O, Q, S, T, Y, Z from EMNIST ByClass) used by the target-geometry study.
+base_config: config/lora_vae_mnist_upper_emnist_output_gram.yaml
+
+ablation:
+  output_dir: ablations/vae_mnist_upper_emnist_output_gram
+  parallel_models: 6
+
+  regularizer_mode: output_gram
+  seeds: [42]
+  eta_values: [10.0, 100.0, 1000.0, 10000.0, 100000.0]
+  m_values: [5, 20]
+  s_values: [0.01, 0.5, 0.75]
+  # Transformation runs also accept s and an ordered list of transformation names.
+  extra_runs:
+    - {seed: 42, eta: 1.0, mode: source_loss}
+
+  local_sweep:
+    eta_values: [1, 5, 10, 20, 50, 100]
+    m_values: [5, 7, 10, 15]
+    s_values: [0.75]
+  # Set best_model to {eta: 1000.0, m: 10, s: 0.1} to override automatic selection.
+  # Add seed, mode, subset or model_id if these hyperparameters match multiple runs.
+  best_model: Null
+  max_fid_increase_fraction: 0.12
+  target_gain_fraction: 0.99
+
+  visual_seed: 123
+  fid_seed: 123
+  fid_batch_size: 512
+  num_qualitative_images: 6
+  num_response_images: 2
+  response_transformations: [horizontal_translation, vertical_translation, isotropic_scale, aspect_ratio_deformation]
+
+  semantic_transformations:
+    - {name: horizontal_translation, intensity: 2}
+    - {name: vertical_translation, intensity: 2}
+    - {name: isotropic_scale, intensity: 1.10}
+    - {name: aspect_ratio_deformation, intensity: 1.10}
+    - {name: diagonal_shear, intensity: 0.12}
+    - {name: vertical_shear, intensity: 0.12}
+    - {name: stroke_thickness, intensity: 0.5}
+    - {name: gaussian_blur, intensity: 0.7}
+    - {name: contrast, intensity: 1.2}
+    - {name: rotation, intensity: 15.0}
+    - {name: gamma_correction, intensity: 1.2}
+    - {name: binarization, intensity: 0.5}
+    - {name: horizontal_wave, intensity: 2.0}
+    - {name: vertical_wave, intensity: 2.0}
+    - {name: perspective, intensity: 0.2}
+    - {name: vertical_perspective, intensity: 0.2}
+    - {name: swirl, intensity: 0.5}
+    - {name: radial_bulge, intensity: 0.5}
+    - {name: sharpen, intensity: 0.5}
+    - {name: vignette, intensity: 0.5}

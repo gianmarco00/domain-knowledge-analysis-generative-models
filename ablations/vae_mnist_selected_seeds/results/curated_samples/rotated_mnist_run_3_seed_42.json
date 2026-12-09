@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "task": "rotated_mnist",
+  "number": 3,
+  "seed": 42,
+  "salt": 3115932996155581555,
+  "next_id": 48,
+  "checkpoints": {
+    "source": "9fb90dd92e163e4478a899e83c675d1117ce9c2ae1a3d1fd1e1f861d84636866",
+    "ordinary": "196ed160aad23a47335afb1fe9811408209f19f5880187aab644c1c34727c389",
+    "regularized": "c989ee556b4e4d86d8bb3870937c4134585aa5af52d67490affe370527ae0b47"
+  },
+  "saved": []
+}

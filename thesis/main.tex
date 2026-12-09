@@ -1,7 +1,7 @@
 % Standalone Overleaf source. Set main.tex as the main document.
-% Compile with pdfLaTeX or XeLaTeX until the references and contents settle.
-% The bibliography and vector figure are contained in this file.
-% The inference script for the two additional measurements follows \end{document}.
+% Compile with pdfLaTeX until the references and contents settle.
+% No external graphics, bibliography files or shell escape are required.
+% The manuscript text begins after the two embedded grayscale illustrations.
 \documentclass[11pt,a4paper]{article}
 \usepackage{iftex}
 \ifPDFTeX
@@ -9,38 +9,31 @@
   \usepackage{lmodern}
 \fi
 \usepackage[inner=27mm,outer=27mm,top=23mm,bottom=24mm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,pgfplots}
+\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,tikz,float}
+% A conventional ruled, independently numbered pseudocode float.
+\floatstyle{ruled}
+\newfloat{algorithm}{tbp}{loa}
+\floatname{algorithm}{Algorithm}
 \usepackage[unicode,pdfencoding=auto]{hyperref}
-\pgfplotsset{compat=1.17}
 \definecolor{ink}{HTML}{193750}
-\definecolor{rust}{HTML}{9B4828}
-\definecolor{teal}{HTML}{00746F}
 \hypersetup{colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
-  pdftitle={Preserving Geometry During Low-Rank Adaptation of Variational Autoencoders},
+  pdftitle={Geometric Regularization for Domain Adaptation of Generative Models},
+  pdfsubject={Thesis in Informatics, University of Zurich},
+  pdfkeywords={variational autoencoders, low-rank adaptation, transformation fingerprint, target geometry},
   pdfauthor={Gianmarco Albano}}
 \urlstyle{same}
 \setlength{\parindent}{1.15em}
 \setlength{\parskip}{2pt}
 \setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.12}
-\newcommand{\celltext}[1]{{\raggedright #1\par}}
 \setcounter{tocdepth}{2}
 \setcounter{secnumdepth}{2}
 \raggedbottom
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\R}{\mathbb{R}}
 \newcommand{\tr}{\operatorname{tr}}
-\newcommand{\diag}{\operatorname{diag}}
-\newcommand{\norm}[1]{\lVert #1\rVert}
-\newcommand{\fro}[1]{\norm{#1}_{\mathrm F}}
-\newcommand{\pos}[1]{\left[#1\right]_{+}}
-\newcommand{\Fzero}{F_{0}}
-\newcommand{\Ft}{F_{\theta}}
-\newcommand{\Ht}{H_{\theta}}
 \newcommand{\cS}{\widehat c_S}
-\newcommand{\rv}{\mathcal{R}}
-\newcommand{\Lv}{\mathcal{L}_{T}}
-\newcommand{\studyrev}{0abf7c039a9e5234b9aae170182d5e450cbd08d5}
+\newcommand{\studyrev}{883623b2884b3b5adf8741c19d71f1f1520e1089}
 \newcommand{\studyurl}{https://github.com/gianmarco00/domain-knowledge-analysis-generative-models}
 \newcommand{\studyfile}[2]{\href{\studyurl/blob/\studyrev/#1}{#2}}
 % Supply these two fields when the manuscript is prepared for submission.
@@ -459,11 +452,11 @@
 
 \noindent{\normalsize\sffamily Master's Thesis in Informatics}\par
 \vspace{5mm}
-{\noindent\color{ink}\LARGE\bfseries Preserving Geometry During\\[3pt]
-Low-Rank Adaptation of\\[3pt]
-Variational Autoencoders\par}
+{\noindent\color{ink}\LARGE\bfseries Geometric Regularization for\\[3pt]
+Domain Adaptation of\\[3pt]
+Generative Models\par}
 \vspace{5mm}
-{\noindent\large Finite transformation responses and\\
+{\noindent\large Transformation fingerprints and\\
 source-calibrated target geometry\par}
 \vspace{16mm}
 \noindent{\Large Gianmarco Albano}\par
@@ -477,472 +470,410 @@ Submission date & \submissiondate
 \end{tabular}
 
 \vspace{11mm}
-\noindent{\small\sffamily Research draft \enspace|\enspace 7 December 2026}
+\noindent{\small\sffamily Research draft \enspace|\enspace 9 December 2026}
 \end{titlepage}
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
 
 \section*{Abstract}
-A variational autoencoder adapted to a new image domain can improve its target reconstructions while losing accuracy on the source domain. We study two ways of specifying which relationships should survive low-rank adaptation. The transformation fingerprint measures how a source reconstruction changes under a bank of image transformations. Its normalized Gram matrix encodes relative response magnitudes and angles. We derive the exact finite-displacement quantity and identify the assumptions under which it measures inner products induced by the reconstruction Jacobian. Target geometry instead compares pairwise relationships among real target images with those among their reconstructions. Its tolerance is the distortion of the pretrained autoencoder on held-out source images. The full objective evaluates adapted codes through both the adapted decoder and the frozen source decoder.
+Domain adaptation changes how a generative model responds to its inputs. We propose two regularizers that specify which relationships to preserve. The \emph{transformation fingerprint} matches the inner products between changes in model output induced by a set of transformations of the same source input. For infinitesimal transformations, it measures the reconstruction or generation map's local sensitivity in the chosen directions. At finite strength the raw fingerprint determines the distances among the observed outputs, and its trace-normalized version determines them up to a common scale above the numerical floor. \emph{Target geometry} measures how faithfully an input-conditioned generator preserves distances among target observations. The pretrained model's distortion on source observations sets the tolerance. We evaluate the objectives through low-rank adaptation of a variational autoencoder. Across three adaptation seeds on rotated MNIST, the fingerprint yields the lowest mean source reconstruction error and full target geometry the lowest mean target Fr\'echet Inception Distance (FID). On mixed-case EMNIST, target-only geometry yields the lowest mean FID and reconstruction errors on both domains. On uppercase EMNIST, full geometry yields the lowest mean FID among the three methods evaluated.
 
-In a single-seed study of adaptation to \(45^\circ\)-rotated MNIST, a finite-strength fingerprint reduced source reconstruction error by 31.0\% relative to ordinary low-rank adaptation, with 2.0\% higher target error. On ten mixed-case EMNIST letter classes, target-only geometry achieved lower target error than the full objective in all 54 matched configurations. At each full model's selected epoch the validation distortion exceeded its calibrated tolerance. These observations motivate a direct test of the frozen decoder's attainable geometry and an evaluation of the fingerprint on the digit-to-letter shift.
+\medskip
+\noindent\small\textbf{Keywords}\quad Generative models, domain adaptation, transformation responses, geometric regularization, variational autoencoders.\normalsize
 
-\vspace{2mm}
-\noindent\small\textbf{Keywords}\quad Generative domain adaptation, variational autoencoders, low-rank adaptation, transformation responses, relational geometry.\normalsize
-
-\clearpage
+\vspace{4mm}
 \tableofcontents
 \clearpage
 \pagenumbering{arabic}
 
 \section{Introduction}\label{sec:intro}
-A digit autoencoder can learn to reconstruct a rotated two while becoming less accurate on the same digit in its original orientation. A second shift, from digits to handwritten letters, shares strokes and loops but supplies no natural counterpart for each source image. Both settings pose the same design question. When the target data change, which aspects of the pretrained model should continue to constrain learning?
+A generative model fitted to a new domain can change in ways that its target training objective does not measure. It may still produce a plausible output for one source input while responding differently to a small change in its position or scale. It may also reconstruct individual target observations accurately on average while compressing the distances between particular examples. These are distinct questions about adaptation. The first concerns the response to several transformations of one input. The second concerns relationships among several inputs after reconstruction.
 
-Ordinary low-rank adaptation (LoRA) restricts how many directions a weight update can use~\cite{hu}. The restriction on weights leaves open how the outputs should respond to an image rotation, a change in stroke width, or the differences between two letters. We study two explicit constraints on those outputs. The \emph{transformation fingerprint} compares the changes that several transformations induce in the reconstruction of one source image. The reference is the pretrained model's response to the same probes. \emph{Target geometry} compares a set of real target images with the reconstructions of that set. Here the reference relationships come from the target data, and the source model determines a tolerance for distortion.
+We propose two regularizers for these questions. The \emph{transformation fingerprint} uses the pretrained model as a reference. For each source anchor it records how several transformations change the output and matches their pairwise inner products during adaptation. A transformation may have a substantial effect that should be retained. The \emph{target-geometry} regularizer takes its reference relationships from real target observations. It measures distortion relative to a tolerance calibrated on the source model. Its full variant evaluates the same adapted representation through both the adapted and original decoders. Neither objective requires paired examples across domains.
 
-Three questions guide the study. What do the two losses determine mathematically? How accurately does a local Jacobian describe a fingerprint at the strengths used during adaptation? Under what observed conditions does decoding through the frozen source model help or hinder target adaptation? The first question admits exact answers for finite sets of images. The other two require measurements. We examine reconstruction on both domains, generation from the prior, and the geometric quantities that each loss directly measures.
+Our contribution is the formulation of these two objectives and a characterization of what each can preserve. For the fingerprint we distinguish the directional derivatives recovered at the identity from the geometry that remains well defined for finite transformations. For target geometry we identify the distances being compared and the extra constraint introduced by the frozen decoder. The definitions below state the model access each objective requires. Section~\ref{sec:design} describes the architectures and domains actually evaluated.
 
-\subsection{Related work}\label{sec:related}
-Relational distillation transfers information about pairs or triples of examples. Park et al.\ match inter-example distances and angles, and Tung and Mori match similarities between examples in a minibatch~\cite{park,tung}. Ojha et al.\ adapt a generator by preserving distributions of pairwise feature similarities between images generated from corresponding latent codes~\cite{ojha}. For the fingerprint, the related objects are changes produced by different transformations of the \emph{same real image}. For target geometry, the related objects are \emph{different real images} in one target batch.
+\subsection{Relation to prior work}
+Tangent Prop specifies desired directional derivatives along tangents to known transformation families, including zero derivatives for local invariance~\cite{simard}. Jacobian matching transfers local input sensitivities between models~\cite{srinivas}. Sushko et al.\ preserve generator smoothness under latent perturbations during few-shot adaptation~\cite{sushko}. Two recent diffusion studies give particularly close comparisons. Zheng and Shlizerman's 2ndMatch compares directional quadratic forms of \(J^\top J\) for pruned and dense denoisers~\cite{zheng}. Huang et al.\ match directional response vectors using finite differences on perturbed noise or noisy latents in text-to-image distillation~\cite{huang}. The fingerprint compares \emph{pairs} of calibrated transformation responses at each anchor. This includes the alignment between different transformations and admits an exact finite-strength interpretation.
 
-Tangent Prop expresses selected image invariances through directional derivatives~\cite{simard}. Srinivas and Fleuret study transfer by matching input Jacobians~\cite{srinivas}. For generative adaptation, Sushko et al.\ compare projected derivatives of source and adapted GAN generators in latent space~\cite{sushko}. These methods motivate a local analysis of the fingerprint. Its measured responses span finite chords in image space. We test the accuracy of the local approximation at the probe strengths used in training.
-
-Meng et al.\ already compare input and reconstruction sample relations in an autoencoder trained for feature extraction~\cite{meng}. Gong et al.\ study geometry-preserving latent representations in distribution matching, including domain adaptation~\cite{gong}. The contribution studied here is a source-calibrated allowance for distortion of \emph{target reconstruction} geometry, together with a second reading of the same codes through a frozen decoder. This formulation makes the additional demand imposed by that decoder directly measurable.
+Matching relationships among \emph{examples} has precedents in distillation~\cite{park,tung} and in few-shot generator adaptation~\cite{ojha}. Meng et al.\ compare input and reconstruction relationships in autoencoders~\cite{meng}, and Gong et al.\ study geometric regularization in distribution matching~\cite{gong}. Our target-geometry objective combines a relative centered-Gram distortion with a source-calibrated tolerance and, in its full form, the worse of two decoder views on each target batch.
 
 \clearpage
-\section{Adaptation setting}\label{sec:setting}
-Let \(P_S\) and \(P_T\) denote source and target distributions of images \(x\in[0,1]^p\). All reported experiments use \(p=28^2=784\). A variational autoencoder (VAE) has a diagonal Gaussian encoder
-\[
- q_\theta(z\mid x)=\mathcal N\!\left(\mu_\theta(x),\diag(\sigma_\theta^2(x))\right),
- \qquad p(z)=\mathcal N(0,I).
-\]
-Write \(D_\theta(z)\) for the decoder's vector of pixel means. In the experiments this is the sigmoid of the decoder logits. The deterministic reconstruction and its source reference are
+\section{Methods}\label{sec:methods}
+Let \(F_0\) and \(F_\theta\) be the frozen and adapted versions of a model map with common input and output coordinates. The fingerprint can probe observations, conditions or latent codes, provided its transformations act in that input space. Stochastic generators can be compared at fixed sampling noise shared across evaluations. Target geometry also needs a corresponding output for each real observation. For an unconditional generator this requires an inversion or conditioning rule. Both methods add a term to the target training loss \(\mathcal L_T\).
+
+\subsection{Transformation fingerprint}\label{sec:fp}
+A model's sensitivity to an input change has both a size and a direction in output space. Two transformations can each induce a large response yet change the output in quite different ways. The fingerprint records this distinction at each source anchor \(x_i\). Let \(T_{j,t}\) denote the \(j\)th of \(M\) transformation families at intensity \(t\), with \(T_{j,0}\) the identity. For \(N\) anchors with \(d\) input coordinates, define
 \begin{equation}
- \Ft(x)=D_\theta(\mu_\theta(x)),\qquad
- \Fzero(x)=D_0(\mu_0(x)).
- \label{eq:recon}
+ \rho_j(t)^2=\frac{1}{Nd}\sum_{i=1}^N\|T_{j,t}(x_i)-x_i\|_2^2,\qquad
+ r_{ij}(F;t)=\frac{F(T_{j,t}(x_i))-F(x_i)}{\rho_j(t)}.
+ \label{eq:response-core}
 \end{equation}
-A reconstruction evaluates the decoder at a posterior mean. A generation evaluates it at an independent draw from the prior. Preserving reconstructions at observed images provides only indirect information about generation.
+The denominator is the measured root-mean-square (RMS) displacement of the \emph{inputs}. It gives both models a common scale even when transformation parameters have different units. The user-selected strength \(s\) requests a fraction of the largest calibrated RMS displacement in each family. The corresponding physical intensity \(t_j\) can therefore differ across families.
 
-For the grayscale intensities in these experiments let
-\(\ell(x,y)=-\sum_{k=1}^{p}\{x_k\log y_k+(1-x_k)\log(1-y_k)\}\).
-This is binary cross-entropy with fractional pixel targets. The base adaptation loss is the \(\beta\)-weighted VAE objective~\cite{kingma}
+At those chosen intensities, let \(r_{ij}=r_{ij}(F;t_j)\) and let \(q\) be the number of output coordinates. The \emph{response Gram matrix} for anchor \(i\) has entries
 \begin{equation}
- \Lv(\theta)=\E_{x\sim P_T}\!\left[
-   \E_{z\sim q_\theta(\cdot\mid x)}\ell(x,D_\theta(z))
-   +\beta\,\mathrm{KL}\!\left(q_\theta(\cdot\mid x)\,\|\,p(z)\right)
- \right].
- \label{eq:vae}
+ [G_i(F)]_{jk}=q^{-1}r_{ij}^{\top}r_{ik}.
+ \label{eq:gram-core}
 \end{equation}
-The inner reconstruction expectation is estimated with a reparameterized latent draw. Both regularizers use deterministic posterior means, so latent sampling noise does not enter their reference quantities.
+Its diagonal gives the mean squared response to each transformation. An off-diagonal entry combines two response lengths with the cosine of their angle. We use either \(K_i=G_i\) or its trace-normalized version. With the trace floor inactive, the latter retains relative response energies and angles while removing a common scale. The regularizer is the mean squared difference between corresponding entries of \(K_i(F_\theta)\) and \(K_i(F_0)\), computed separately for each anchor (Algorithm~\ref{alg:fingerprint}).
 
-LoRA adds a trainable update to selected encoder and decoder layers while keeping the pretrained weights fixed~\cite{hu}. For a matrix-shaped weight, the adapted operator is \(W_0+(\alpha/r)UV\), with \(U\in\R^{m\times r}\), \(V\in\R^{r\times n}\), and \(W_0\in\R^{m\times n}\). The convolutional adapters use factored updates to the corresponding kernels. All study arms use rank \(r=8\) and scale parameter \(\alpha=4\). We use \(\theta\) for the adapted model and 0 for the frozen source model.
+\noindent\textbf{Small transformations.}
+Let \(v_{ij}\) be the tangent to \(T_{j,t}(x_i)\) at \(t=0\), and let \(a_j>0\) be the RMS of these tangents across anchors and input coordinates. As the intensity tends to zero from one side, the \emph{displacement} shrinks. The tangent \(v_{ij}\) can remain nonzero. At a differentiable anchor the chain rule, with model Jacobian \(J_F(x_i)\), gives
+\begin{equation}
+ \left.\frac{d}{dt}F(T_{j,t}(x_i))\right|_{0^+}=J_F(x_i)v_{ij},
+ \qquad
+ \lim_{t\downarrow0}r_{ij}(F;t)=\frac{J_F(x_i)v_{ij}}{a_j}.
+ \label{eq:local-core}
+\end{equation}
+The second expression follows because \(\rho_j(t)=t a_j+o(t)\). Tangent Prop uses the first identity to prescribe a local response~\cite[Sec.~2]{simard}. Huang et al.\ approximate such products by small forward differences for diffusion distillation~\cite[Eqs.~4--5]{huang}. Here the Gram measures the inner products of these responses on the chosen transformation directions. Writing \(w_{ij}=v_{ij}/a_j\), an entry tends to \(w_{ij}^\top J_F(x_i)^\top J_F(x_i)w_{ik}/q\). 2ndMatch uses such diagonal quadratic forms~\cite[Eq.~9]{zheng}. Even perfect agreement on these directions need not recover the full Jacobian (Appendix~\ref{app:local}).
 
-\begin{table}[h]
-\centering\small
-\caption{The reference information entering one geometric comparison. Both methods also fit the target VAE objective.}\label{tab:objects}
-\begin{tabular}{@{}p{.20\linewidth}p{.335\linewidth}p{.37\linewidth}@{}}
-\toprule
-\celltext{} & \celltext{Transformation fingerprint} & \celltext{Target geometry}\\
-\midrule
-\celltext{Images} & \celltext{One stored source anchor and its \(M\) transformed versions} & \celltext{\(B\) distinct real target images}\\
-\celltext{Matrix indices} & \celltext{Two transformations of one anchor} & \celltext{Two members of the same target batch}\\
-\celltext{Reference} & \celltext{The source model's normalized response Gram} & \celltext{The target images' centered Gram}\\
-\celltext{Role of source data} & \celltext{Supply anchors throughout adaptation} & \celltext{Set the distortion tolerance before adaptation}\\
-\bottomrule
+\clearpage
+\noindent\textbf{Finite transformations.}
+At a fixed intensity, Eq.~\eqref{eq:response-core} measures a secant, the difference between two actual model outputs per unit of calibrated input change. For a smooth transformation path \(c(u)=T_{j,u}(x_i)\) and a continuously differentiable map \(F\) along it, the chain rule and the fundamental theorem of calculus give the exact identity
+\begin{equation}
+ r_{ij}(F;t)=\frac{1}{\rho_j(t)}\int_0^t J_F(c(u))\,\dot c(u)\,du .
+ \label{eq:finite-core}
+\end{equation}
+Both the transformation direction and the model's sensitivity may vary along the path. Their contributions accumulate and can cancel. For affine \(F\), the anchor prediction \(J_F(x_i)[c(t)-c(0)]\) is exact at any strength. For a nonlinear \(F\), the same prediction can miss a substantial finite change. Thus a finite value of \(s\), however small numerically, is not by itself a guarantee of local linearity. Appendix~\ref{app:finite} gives an error bound in terms of the actual displacement and variation of the Jacobian.
+
+There is also a geometric interpretation which needs no smoothness. Fix one anchor, write \(b_j=F(T_{j,t_j}(x_i))\) and abbreviate \(\rho_j=\rho_j(t_j)\). Expanding the squared distance between two transformed outputs gives
+\begin{equation}
+ \|b_j-b_k\|_2^2/q=\rho_j^2 G_{jj}+\rho_k^2 G_{kk}-2\rho_j\rho_k G_{jk}.
+ \label{eq:finite-dist-core}
+\end{equation}
+The diagonal also gives the squared distance from \(F(x_i)\) to \(b_j\), namely \(q\rho_j^2G_{jj}\). Thus the raw Gram determines all distances in this set of outputs. Trace normalization retains them up to one scale factor per anchor when the floor is inactive. These finite relationships remain meaningful even when an anchor derivative misses the response. They leave the trajectory between endpoints undetermined.
+
+These two interpretations lead to the same training objective
+\begin{equation}
+ \mathcal J_{\rm FP}(\theta)=\mathcal L_T(\theta)+
+ \frac{\eta}{NM^2}\sum_{i=1}^N\|K_i(F_\theta)-K_i(F_0)\|_{\mathrm F}^2 .
+ \label{eq:fp-objective}
+\end{equation}
+The source fingerprints are fixed once. Only the adapted responses change during training.
+
+\begin{algorithm}[ht]
+\caption{Transformation fingerprint for generative model adaptation}\label{alg:fingerprint}
+\small
+\begin{tabular}{@{}r@{\hspace{.7em}}p{\dimexpr\linewidth-2.1em\relax}@{}}
+\multicolumn{2}{@{}l}{\textbf{Input} \quad Frozen map \(F_0\), source anchors \(\{x_i\}_{i=1}^N\), \(M\) transformation families,}\\
+& strength \(s\), trace-normalization choice, penalty weight \(\eta\), target loss \(\mathcal L_T\).\\
+1 & \textbf{for} each family \(j\) \textbf{do}\\
+2 & \hspace*{1.2em} Calibrate \(t_j\) to the requested fraction \(s\) of its maximum measured input RMS.\\
+3 & \hspace*{1.2em} Store \(y_{ij}=T_{j,t_j}(x_i)\) for all anchors and the achieved scale \(\rho_j(t_j)>0\).\\
+4 & \textbf{end for}\\
+5 & \textbf{function} \textsc{Fingerprint}\((F,i)\)\\
+6 & \hspace*{1.2em} Form \(R\) with rows \((F(y_{ij})-F(x_i))^\top/\rho_j(t_j)\) for \(j=1,\ldots,M\).\\
+7 & \hspace*{1.2em} Set \(G\gets RR^\top/q\). \textbf{If} normalizing, set \(G\gets G/\max\{\tr G,10^{-12}\}\).\\
+8 & \hspace*{1.2em} \textbf{return} \(G\).\\
+9 & \textbf{end function}\\
+10 & Initialize the adapted map from \(F_0\). Cache \(K_i^0\gets\textsc{Fingerprint}(F_0,i)\) for every anchor.\\
+11 & \textbf{for} each adaptation step \textbf{do}\\
+12 & \hspace*{1.2em} Draw a target minibatch \(X\) and a minibatch \(I\) of source anchor indices.\\
+13 & \hspace*{1.2em} \(P\gets (|I|M^2)^{-1}\sum_{i\in I}\|\textsc{Fingerprint}(F_\theta,i)-K_i^0\|_{\mathrm F}^2\).\\
+14 & \hspace*{1.2em} Update \(\theta\) with a gradient step of the optimizer on \(\mathcal L_T(\theta;X)+\eta P\).\\
+15 & \textbf{end for}\\
+\multicolumn{2}{@{}l}{\textbf{Output} \quad Adapted map \(F_\theta\).}
 \end{tabular}
-\end{table}
+\end{algorithm}
 
 \clearpage
-\section{Transformation fingerprint}\label{sec:fp}
-\subsection{Finite transformation responses}
-Let \(x_1,\ldots,x_N\) be fixed source anchors and \(T_1,\ldots,T_M\) the chosen image transformations. For transformation \(j\), measure the RMS input displacement over the entire anchor bank,
-\begin{equation}
- \delta_{ij}=T_j(x_i)-x_i,\qquad
- \rho_j=\left(\frac{1}{Np}\sum_{i=1}^N\norm{\delta_{ij}}_2^2\right)^{1/2}.
- \label{eq:rms}
-\end{equation}
-A single \(\rho_j\) calibrates all anchors and both models. It accounts for differences in units and in how strongly a family changes these images. The sweep parameter \(s\) is the requested fraction of the family's measured maximum input RMS along its admissible transformation path. Thus \(s=0.75\) specifies an image displacement relative to that family. Its angle, translation, or intensity is found by calibration. Only probes with positive, numerically resolved \(\rho_j\) enter the fingerprint.
+\subsection{Target geometry}\label{sec:tg}
+The fingerprint compares transformations of one source input. Target geometry compares different real target observations with their own reconstructions. The question is whether examples that are well separated in the target data remain separated after encoding and decoding. A tolerance measured on the source model accounts for the fact that even the pretrained generator can distort its own domain.
 
-For a reconstruction map \(F\), define the \(p\)-vector \(r_{ij}(F)\) and stack the \(M\) response vectors as rows of \(R_i(F)\in\R^{M\times p}\),
+Let \(X\) contain one observation per row and \(Y\) its reconstructions in the same order. The centered Gram matrix \(G(X)\) contains the inner products of all pairs after subtracting the batch mean. Equality of two centered Grams is equivalent to equality of all corresponding pairwise Euclidean distances~\cite{gower}. Following the use of input and reconstruction relations in autoencoders~\cite{meng}, we measure the relative distortion
 \begin{equation}
- r_{ij}(F)=\frac{F(T_j(x_i))-F(x_i)}{\rho_j},\qquad
- G_i(F)=\frac{1}{p}R_i(F)R_i(F)^\top .
- \label{eq:responses}
+ d(X,Y)=\frac{\|G(Y)-G(X)\|_{\mathrm F}^{2}}{\|G(X)\|_{\mathrm F}^{2}} .
+ \label{eq:distortion-core}
 \end{equation}
-The diagonal entry \(G_{jj}\) is the mean squared output change per squared input RMS for that probe. An off-diagonal entry is positive when two transformations tend to change the same output pixels in the same direction, and negative when their changes oppose one another. Its value also depends on both response lengths.
+Here the squared Frobenius norm sums squared matrix entries. The real batch determines the denominator, so compression or expansion of the reconstructed batch remains measurable. The choice of coordinates matters. Distances in pixel space can be large even for two perceptually similar images. A shared translation of all output vectors leaves these distances unchanged. The base training objective still supplies the pointwise fit.
 
-The trace-normalized fingerprint \(K_i\) and its training loss are
-\begin{align}
- K_i(F)&=\frac{G_i(F)}{\max\{\tr G_i(F),\epsilon\}}, \qquad \epsilon=10^{-12},\label{eq:normgram}\\
- \rv_{\rm FP}(\theta)&=\frac{1}{NM^2}\sum_{i=1}^N
-             \fro{K_i(\Ft)-K_i(\Fzero)}^2,\qquad
- \mathcal J_{\rm FP}(\theta)=\Lv(\theta)+\eta\,\rv_{\rm FP}(\theta).
- \label{eq:fp}
-\end{align}
-The discrepancy is squared for each anchor before averaging. Above the trace floor, \(K_{jj}\) is the fraction of the anchor's total scaled response energy due to probe \(j\). For two nonzero responses, \(K_{jk}/\sqrt{K_{jj}K_{kk}}\) is their cosine. Equality of two fingerprints therefore fixes those energy fractions and angles. With a single probe and trace above the floor, the fingerprint is always the scalar one. Multiple probes are needed to encode relative sensitivity. If \(R_i\) is replaced by \(c_iR_i Q_i\), with \(c_i\ne0\) and \(Q_i\) orthogonal, the normalized matrix is unchanged provided both traces exceed the floor. An additive offset common to the reconstructed anchor and all its probes also cancels in Eq.~\eqref{eq:responses}. A zero penalty can thus coexist with different pixel values, different overall sensitivity, and different behavior away from the probes.
+The allowance \(\widehat c_S\) is the mean distortion of the frozen model on held-out source batches of the same size. Write \(E_\theta\) for a map from observations to codes, \(D_\theta\) for the adapted decoder, and \(D_0\) for the frozen decoder. The two possible views of a target observation \(x\) are
+\[
+ F_\theta(x)=D_\theta(E_\theta(x)), \qquad H_\theta(x)=D_0(E_\theta(x)).
+\]
+\emph{Target-only geometry} measures \(d(X,F_\theta(X))\). \emph{Full geometry} measures both views of the same target codes and takes the larger distortion on each batch. The full variant therefore needs codes that both decoders can accept. During adaptation the frozen decoder is evaluated on target codes, even though the allowance was calibrated on source data.
 
-\clearpage
-\subsection{What the Jacobian explains}\label{sec:jac}
-Consider a single anchor \(x\), an endpoint \(T(x)=x+\delta\), and the straight segment connecting them. If \(F\) is continuously differentiable along the segment, the chain rule and the fundamental theorem of calculus give
-\begin{equation}
- F(x+\delta)-F(x)=\int_0^1 J_F(x+t\delta)\,\delta\,dt .
- \label{eq:chord}
-\end{equation}
-The identity also holds if the composition along the segment is absolutely continuous and its derivative equals the displayed integrand almost everywhere. The straight segment is an integration path between two images. It need not describe the physical transformation that produced the endpoint. Equation~\eqref{eq:chord} explains how a finite probe can cross regions with different sensitivities even when its endpoints have a simple relation.
-
-For a quantitative local statement, suppose \(J_F\) is \(L\)-Lipschitz in operator norm along this segment. Subtract \(J_F(x)\delta\) inside the integral and use \(\norm{J_F(x+t\delta)-J_F(x)}_{\rm op}\le Lt\norm{\delta}_2\). Then
-\begin{equation}
- \norm{F(x+\delta)-F(x)-J_F(x)\delta}_2
- \le \tfrac L2\norm{\delta}_2^2 .
- \label{eq:taylor}
-\end{equation}
-This bound requires local smoothness. The finite loss in Eq.~\eqref{eq:fp} also applies to nonsmooth transformations and to networks whose activation boundaries a chord crosses.
-
-To take the limit while retaining the input normalization, let \(T_{j,t}(x_i)=x_i+t v_{ij}+o(t)\) as \(t\downarrow0\). Assume \(F\) is differentiable at \(x_i\) and \(a_j^2=(Np)^{-1}\sum_i\norm{v_{ij}}_2^2>0\). Equation~\eqref{eq:rms} gives \(\rho_j(t)=t a_j+o(t)\). Substitution in Eq.~\eqref{eq:responses} gives
-\begin{equation}
- r_{ij}(F;t)\longrightarrow \frac{J_F(x_i)v_{ij}}{a_j},\qquad
- [G_i(F;t)]_{jk}\longrightarrow
- \frac{v_{ij}^\top J_F(x_i)^\top J_F(x_i)v_{ik}}{p\,a_ja_k}.
- \label{eq:pullback}
-\end{equation}
-The bilinear form \(J_F^\top J_F\) measures output inner products of infinitesimal input changes. The fingerprint samples it only on the chosen transformation directions and divides by the total response energy when the floor is inactive. Directions outside their span are unconstrained by this local comparison. At finite strength each response instead uses the path-integrated derivative in Eq.~\eqref{eq:chord}. Figure~\ref{fig:chord} illustrates the distinction on one digit. Section~\ref{sec:fpresults} quantifies it across the full transformation bank.
-
-\begin{figure}[ht]
-\centering\fingerprintplate
-\caption{One held-out digit under horizontal translations of 0.022, 0.219, 1.250 and 2.375 pixels. The middle row shows the finite output difference. The bottom row shows the anchor Jacobian applied to the same input displacement. In both difference rows, mid-gray is zero, white is an increase, and black is a decrease. The shared display range is \([-1,1]\). Numerical errors use the unclipped values.}\label{fig:chord}
-\end{figure}
-
-\clearpage
-\section{Source-calibrated target geometry}\label{sec:tg}
-\subsection{A distortion of the reconstructed point cloud}
-Stack \(B\ge2\) real images as rows of \(X\in\R^{B\times p}\) and write \(\mathbf 1\in\R^B\) for the vector of ones. Subtract the mean image of the batch from each row. The centering matrix \(C\) and the resulting Gram matrix are
-\begin{equation}
- C=I_B-\tfrac1B\mathbf1\mathbf1^\top,\qquad
- G(X)=(CX)(CX)^\top .
- \label{eq:center}
-\end{equation}
-If \(\Delta(X)_{ij}=\norm{x_i-x_j}_2^2\), expansion of the square gives
-\(\Delta(X)_{ij}=G(X)_{ii}+G(X)_{jj}-2G(X)_{ij}\). Multiplication on both sides by \(C\) removes the two terms containing the diagonal since \(C\mathbf1=0\). Using \(CG(X)C=G(X)\) gives~\cite{gower}
-\begin{equation}
- G(X)=-\tfrac12 C\Delta(X)C .
- \label{eq:doublecenter}
-\end{equation}
-Consequently two ordered batches have the same centered Gram exactly when they have the same pairwise Euclidean distances. This identifies which geometry is measured. It is a geometry of grayscale pixel vectors and need not coincide with class identity or visual similarity.
-
-Let \(h(X)\) denote the row-by-row application of a reconstruction map \(h\). Define its relative distortion on a nondegenerate batch by
-\begin{equation}
- d(X,h)=\frac{\fro{G(h(X))-G(X)}^2}{\fro{G(X)}^2}.
- \label{eq:distortion}
-\end{equation}
-Only the real-image batch determines the denominator. In particular the output scale remains observable. For \(h(x)=aQx+b\) with \(Q^\top Q=I\), centering removes \(b\) and \(G(h(X))=a^2G(X)\). Thus
-\begin{equation}
- d(X,h)=(a^2-1)^2 .
- \label{eq:scale}
-\end{equation}
-A common reflection of all images preserves distances exactly. Sending every image to one constant gives distortion one. Doubling all centered displacements gives distortion nine. These checks distinguish the roles of the relational term and the pixelwise reconstruction loss. Exact collapse has a positive distortion but also a zero first derivative of \(G(h(X))\) with respect to the outputs, since \(Ch(X)=0\). A positive penalty value alone does not guarantee a restoring gradient at that point.
-
-\subsection{Two decoder views and a measured tolerance}\label{sec:twoview}
-For each batch size \(B\), estimate the source autoencoder's own distortion using \(K\) independently sampled batches \(S_k\) from held-out source images,
-\begin{equation}
- c_S(B)=\E_S d(S,\Fzero),\qquad
- \cS(B)=\frac1K\sum_{k=1}^{K} d(S_k,\Fzero).
- \label{eq:calibration}
-\end{equation}
-Each batch has distinct members. Batches may overlap across draws. Calibration, training geometry and validation geometry use the same \(B\). The studies use \(K=128\) for calibration and reject batches with \(\fro{G(X)}^2\le10^{-12}\). A measured tolerance below one places constant reconstructions above the allowance.
-
-\clearpage
-For each target image \(x\), the adapted encoder supplies the same latent mean to two decoders,
-\begin{equation}
- \Ft(x)=D_\theta(\mu_\theta(x)),\qquad
- \Ht(x)=D_0(\mu_\theta(x)).
- \label{eq:views}
-\end{equation}
-For the full method, set \(a_\theta(X)=\max\{d(X,\Ft),d(X,\Ht)\}\). Target-only uses \(a_\theta(X)=d(X,\Ft)\), and the frozen-decoder-only control uses \(a_\theta(X)=d(X,\Ht)\). All three retain the source tolerance of Eq.~\eqref{eq:calibration}. Even the frozen-decoder-only control uses target images. In the full method the maximum is taken on each batch. If the frozen view has the larger distortion, its gradient can change the adapted encoder through \(D_0\), while the adapted decoder receives only the base-loss gradient on that step. At a tie a subgradient of the maximum is valid. Figure~\ref{fig:views} shows how the two readings of a code can differ.
-
-Define \([u]_+=\max(u,0)\). For target geometry batches \(X\) sampled from the target training set, the full objective and both controls have the form
-\begin{equation}
- \mathcal J_{\rm TG}(\theta)
- =\Lv(\theta)+\eta\,\pos{\E_X a_\theta(X)-\cS(B)}.
- \label{eq:tg}
-\end{equation}
-A zero hinge for the full method implies that the mean distortion of each view is within tolerance, since each distortion is bounded by the batch maximum. The converse can fail if different views dominate on different batches. The placement of the hinge also matters. If the distortion equals 0 or \(2\cS\) with equal probability, Eq.~\eqref{eq:tg} gives zero geometric penalty. Taking the hinge inside the expectation would give \(\eta\cS/2\).
-
-\subsection{Optimizing the soft constraint}\label{sec:dual}
-For \(\eta>0\), writing \(u=\E_X a_\theta(X)-\cS(B)\) gives
-\begin{equation}
- \eta[u]_+=\max_{0\le\lambda\le\eta}\lambda u.
- \label{eq:dual}
-\end{equation}
-The maximizing endpoint is \(\eta\) when \(u>0\) and zero when \(u<0\). When \(u=0\), every admissible multiplier has the same value. The identity permits a stochastic training step without hinging the individual batch. With \(q_0=0\), \(\lambda_t=\eta q_t\) and normalized dual step size \(\gamma\), the model descends a sample of
-\(\Lv(\theta)+\lambda_t(a_{\theta}(X_t)-\cS)\). Using the same pre-update distortion, the dual step is
-\begin{equation}
- q_{t+1}=\operatorname{clip}_{[0,1]}
-       \{q_t+\gamma(a_{\theta_t}(X_t)-\cS)\}.
- \label{eq:update}
-\end{equation}
-Persistent violation can drive \(\lambda\) to its cap. Even at the cap, trading a larger distortion for a lower VAE loss remains possible. Finite training of this nonconvex objective provides no certificate of the smallest attainable distortion.
-
-
-
-\clearpage
-\subsection{When can both views preserve geometry?}\label{sec:feasibility}
-One case admits an explicit construction. Suppose the target distribution is exactly the image of the source under an orthogonal pixel transformation \(Q\). For a source image \(x\), write \(y=Qx\). Consider an encoder and decoder of the following form,
-\begin{equation}
- \mu_*(y)=\mu_0(Q^\top y),\qquad D_*(z)=Q D_0(z).
- \label{eq:witness}
-\end{equation}
-For a pixel permutation these maps preserve the image range. More generally the construction requires \(Q\) to map the relevant images and outputs into the admissible domain. The two reconstructions of \(y\) are \(Q\Fzero(x)\) and \(\Fzero(x)\). For an entire source batch \(S\), let \(Y=SQ^\top\). Equation~\eqref{eq:center} gives \(G(Y)=G(S)\) and \(G(\Fzero(S)Q^\top)=G(\Fzero(S))\). Both target distortions therefore equal the same source distortion \emph{for each paired batch},
-\begin{equation}
- d(Y,F_*)=d(Y,H_*)=d(S,\Fzero).
- \label{eq:witness-result}
-\end{equation}
-Taking expectations reaches the population tolerance \(c_S(B)\), even for an imperfect source autoencoder. Independent finite calibration and validation banks introduce sampling error around this equality. The construction gives a case of compatibility in function space. Realizing it with rank-eight adapters is a separate question. A right-angle rotation on a square grid illustrates the pixel-permutation case. A \(45^\circ\) interpolated rotation or a transfer from digits to letters supplies no such guarantee.
-
-The restriction added by a frozen decoder is already visible with two images. For \(B=2\), the centered Gram equals the squared distance between the two inputs times \(\left(\begin{smallmatrix}1&-1\\-1&1\end{smallmatrix}\right)/4\). Equation~\eqref{eq:distortion} reduces to
-\begin{equation}
- d(X,h)=\left(\frac{\norm{h(x_1)-h(x_2)}_2^2}
-                        {\norm{x_1-x_2}_2^2}-1\right)^2 .
- \label{eq:pair}
-\end{equation}
-If the frozen decoder can produce images separated by at most \(L_0\), then a pair separated by \(r>L_0\) incurs \(d(X,\Ht)\ge(1-L_0^2/r^2)^2\) for every encoder. This conditional bound concerns a pair and a stated decoder range. Whether EMNIST geometry is attainable for the measured \(B\) and the trained digit decoder requires evidence about that particular model. High observed distortion may also arise from the encoder, the finite multiplier, or optimization.
-
-\begin{figure}[ht]
-\centering\decoderplate
-\caption{Two readings of the same letter codes. Columns show the first five images in a fixed mixed-case EMNIST validation batch and their class labels. The same target-only encoder supplies the codes for both output rows. Each decoder produces a deterministic pixel mean. The checkpoints and batch belong to the independent check in Section~\ref{sec:measured}.}\label{fig:views}
-\end{figure}
+Let \(a_\theta(X)\) denote the distortion of a batch under the chosen variant. The regularizer adds
+\[
+ \eta\max\{0,\mathbb E_X a_\theta(X)-\widehat c_S\}
+\]
+to the base loss. The maximum over views is taken per batch, and excess over tolerance is assessed after averaging across batches. This is a soft constraint. It need not be satisfied at a minimum of the combined objective. Appendix~\ref{app:tg} gives the distance identity, the optimization rule and an exact case in which the two views are compatible.
 
 \clearpage
 \section{Experimental design}\label{sec:design}
-\subsection{Domains and optimization}
-MNIST provides grayscale handwritten digits~\cite{lecun}. For the rotation task, target images are produced by a fixed \(45^\circ\) rotation with bilinear interpolation and zero fill. The digit-to-letter task uses B, G, I, L, O, Q, S, T, Y and Z from EMNIST Letters, whose labels merge upper- and lowercase forms~\cite{cohen}. The uppercase-only comparison selects the same ten capital letters from EMNIST ByClass, which has different frequencies and different samples. The experiments use upright images. Synthetic nearly horizontal ellipses and thin lines, each rotated \(90^\circ\) for adaptation, provide shifts with known construction.
+\subsection{Transfer tasks}
+The source domain is MNIST, a dataset of \(28\times28\) grayscale handwritten digits~\cite{lecun}. For the first target, we rotate each MNIST image by \(45^\circ\) using bilinear interpolation and zero fill. For the second and third targets, we use the same ten letter identities from EMNIST~\cite{cohen}, namely B, G, I, L, O, Q, S, T, Y and Z. The Letters split merges upper- and lowercase forms. The uppercase target uses only the capital-letter classes from ByClass, a separate EMNIST partition with different class frequencies. We use upright images for both letter targets.
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
-\caption{Target sample counts and adaptation settings. Training and validation partition the official training pool or the synthetic training draws. Synthetic test images are separate draws and can repeat pixel patterns.}\label{tab:domains}
-\begin{tabular}{@{}lrrrrr@{}}
+\caption{Target datasets and adaptation duration. Training and validation partition each target's official training pool. The source reconstruction test set contains the 10\,000 original MNIST test digits.}\label{tab:data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
 \toprule
-Target & Train & Validation & Test & Epochs & Initial Adam rate\\
+Target & Training & Validation & Test & Epochs\\
 \midrule
-Rotated MNIST & 48\,000 & 12\,000 & 10\,000 & 160 & 0.001\\
-EMNIST Letters subset & 38\,400 & 9\,600 & 8\,000 & 160 & 0.001\\
-EMNIST uppercase subset & 71\,226 & 17\,807 & 14\,868 & 200 & 0.001\\
-Rotated ellipses & 4\,000 & 1\,000 & 1\,000 & 200 & 0.01\\
-Rotated lines & 4\,000 & 1\,000 & 1\,000 & 300 & 0.001\\
+Rotated MNIST                 & 48\,000 & 12\,000 & 10\,000 & 160\\
+EMNIST Letters (mixed case)   & 38\,400 &  9\,600 &  8\,000 & 160\\
+EMNIST ByClass (uppercase)    & 71\,226 & 17\,807 & 14\,868 & 200\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-The digit VAE uses four convolutional stages, 16 latent coordinates and \(\beta=1.7\). The two synthetic VAEs use four latent coordinates and \(\beta=2\) in the cohorts reported here. All use Adam, image minibatches of 128 and a validation-based learning-rate schedule. Ordinary LoRA minimizes Eq.~\eqref{eq:vae}. A source-rehearsal control adds an equally weighted source VAE loss on the same anchor bank as the fingerprint. The fingerprint draws minibatches of ten from 300 class-balanced source training anchors and evaluates every selected transformation on each sampled anchor. The target-geometry runs draw a separate target batch for the geometric term. Validation estimates its mean over 64 fixed batches before taking the hinge.
+\subsection{Models and selection}
+We evaluate a single model class. All runs start from the same MNIST variational autoencoder (VAE)~\cite{kingma} and use rank-eight LoRA updates in its encoder and decoder~\cite{hu}. For the geometric objectives, \(E_\theta(x)=\mu_\theta(x)\) is the posterior mean and \(F_\theta(x)=D_\theta(\mu_\theta(x))\) returns the decoder pixel means. We compare ordinary LoRA, the transformation fingerprint, full target geometry and target-only geometry. Within each transfer task, the selected configuration for each method is held fixed across adaptation seeds. The rotated-MNIST fingerprint uses \(s=0.75\) with the raw Gram, while the mixed-case EMNIST fingerprint uses \(s=0.01\) with trace normalization. Each run contributes the checkpoint with the lowest value of its own validation objective.
 
-\subsection{Endpoints and selection}
-For \(n\) held-out images, reconstruction MSE is \((np)^{-1}\sum_i\norm{\Ft(x_i)-x_i}_2^2\), measured separately on each domain. Target Fr\'echet Inception Distance (FID) compares feature means and covariances of real target images and prior generations~\cite{heusel}. All models in a cohort use as many generated images as real test images, the same Gaussian draws (seed 123), and the 2,048-dimensional Inception features of three-channel replicated images resized to \(299\times299\). FID reflects that feature space and has model-dependent finite-sample bias~\cite{chong}. Comparisons use the same target and sample count.
+The configurations were shortlisted in exploratory runs at seed 42, with test metrics, including target FID, informing the selection. We retain that seed and repeat the selected configurations with seeds 17 and 73. The three-seed summary therefore describes the selected configurations, including the seed used for selection. All three runs use the same test images for a given task. Appendix~\ref{app:protocol} specifies the configurations.
 
-The reported cohorts have training seed 42. Each run supplies its minimum-validation-objective checkpoint. Where we select a model for target reconstruction across a sweep, we minimize validation target MSE within each method. Source retention and explicitly paired comparisons are identified separately below. Earlier model exploration included test FID in selection. All reported test comparisons are consequently exploratory. Hyperparameter settings sharing one seed do not estimate between-seed uncertainty.
+\subsection{Evaluation}
+\textbf{Target FID} compares images generated by decoding samples from the standard normal prior with real target test images. Fr\'echet Inception Distance compares the means and covariances of their Inception features~\cite{heusel}. We copy each grayscale image into three channels, extract 2\,048-dimensional features, and generate as many images as there are target test examples. A common sampling seed (123) fixes the latent draws within each transfer task. FID is compared within targets because its finite-sample bias depends on the distributions and the sample count~\cite{chong}.
+
+\textbf{Target MSE} and \textbf{source MSE} measure the average squared pixel difference between a test image and its deterministic reconstruction through the adapted encoder and decoder. The former evaluates reconstruction on the adaptation target. The latter evaluates retention on untransformed MNIST. Lower values are preferable for all three metrics.
 
 \clearpage
 \section{Results}\label{sec:results}
-\subsection{Finite probes on rotated digits}\label{sec:fpresults}
-Before adaptation, source and rotated-target test MSE were \(7.945\) and \(24.743\) in units of \(10^{-3}\). Ordinary LoRA changed these to \(28.177\) and \(7.286\), respectively. The fingerprint was evaluated over 114 regularized configurations in this cohort. Table~\ref{tab:fp} fixes the bank and the loss weight while varying strength. At \(s=0.75\) the model retained 99.18\% of ordinary LoRA's \emph{validation target gain} relative to the frozen VAE. It had the lowest validation source MSE among configurations retaining at least 99\% of that gain. On test images its source MSE fell by 31.0\% versus ordinary LoRA, while target MSE rose by 2.0\% and FID rose by 2.6\%. The smallest source MSE in the four-row comparison occurred at \(s=0.50\). The larger strength gave the lower target error and FID.
+Table~\ref{tab:results} compares each selected method with ordinary LoRA. Throughout this section, MSEs are expressed in units of \(10^{-3}\).
 
-\begin{table}[h]
+\begin{table}[ht]
 \centering\small
-\caption{Rotated-MNIST test metrics and source-model linearization errors. Fingerprint rows share \(M=20\) and \(\eta=10^5\). Both MSE columns are multiplied by \(10^3\). The last two columns use 256 separate source-validation anchors.}\label{tab:fp}
-\begin{tabular}{@{}lrrrrr@{}}
+\caption{Test performance after adaptation from MNIST. Values are means \(\pm\) sample standard deviations across seeds 42, 17 and 73. Lower is better in every column. Bold indicates the lowest observed mean within each target.}\label{tab:results}
+\vspace{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
 \toprule
-Method or strength & Target MSE & Source MSE & Target FID & \(e_{\rm resp}\) & \(e_{\rm Gram}\)\\
+Method & \multicolumn{1}{c}{Target FID} & \multicolumn{1}{c}{Target MSE \(\times10^3\)} & \multicolumn{1}{c@{}}{Source MSE \(\times10^3\)}\\
 \midrule
-Ordinary LoRA & 7.286 & 28.177 & 20.32 & -- & --\\
-Source rehearsal & 9.224 & 18.422 & 28.07 & -- & --\\
+\multicolumn{4}{@{}l}{\bfseries Rotated MNIST}\\[2pt]
+Ordinary LoRA & 20.41\(\,\pm\,\)0.11 & 7.307\(\,\pm\,\)0.036 & 28.550\(\,\pm\,\)0.063\\
+Transformation fingerprint & 20.24\(\,\pm\,\)0.11 & 7.329\(\,\pm\,\)0.043 & \textbf{23.669}\(\,\pm\,\)0.201\\
+Full target geometry & \textbf{18.08}\(\,\pm\,\)0.69 & 6.884\(\,\pm\,\)0.033 & 31.055\(\,\pm\,\)0.265\\
+Target-only geometry & 19.27\(\,\pm\,\)0.14 & \textbf{6.878}\(\,\pm\,\)0.013 & 27.706\(\,\pm\,\)0.180\\
 \midrule
-\(s=0.01\) & 7.956 & 20.196 & 26.25 & 0.313 & 0.166\\
-\(s=0.10\) & 7.780 & 19.843 & 25.05 & 0.670 & 0.297\\
-\(s=0.50\) & 7.560 & 19.350 & 21.89 & 1.325 & 0.424\\
-\(s=0.75\) & 7.433 & 19.442 & 20.84 & 1.733 & 0.475\\
+\multicolumn{4}{@{}l}{\bfseries EMNIST Letters (mixed case)}\\[2pt]
+Ordinary LoRA & 22.73\(\,\pm\,\)0.09 & 11.070\(\,\pm\,\)0.052 & 21.519\(\,\pm\,\)0.407\\
+Transformation fingerprint & 22.45\(\,\pm\,\)0.51 & 11.046\(\,\pm\,\)0.052 & 21.490\(\,\pm\,\)0.250\\
+Full target geometry & 22.52\(\,\pm\,\)0.14 & 11.081\(\,\pm\,\)0.031 & 21.224\(\,\pm\,\)0.408\\
+Target-only geometry & \textbf{21.64}\(\,\pm\,\)0.21 & \textbf{10.481}\(\,\pm\,\)0.070 & \textbf{19.098}\(\,\pm\,\)0.252\\
+\midrule
+\multicolumn{4}{@{}l}{\bfseries EMNIST ByClass (uppercase)}\\[2pt]
+Ordinary LoRA & 25.35\(\,\pm\,\)0.49 & 9.113\(\,\pm\,\)0.006 & 24.893\(\,\pm\,\)0.251\\
+Transformation fingerprint & \multicolumn{3}{c}{\itshape Pending}\\
+Full target geometry & \textbf{24.16}\(\,\pm\,\)0.38 & 9.089\(\,\pm\,\)0.029 & 24.658\(\,\pm\,\)0.271\\
+Target-only geometry & 24.96\(\,\pm\,\)0.65 & \textbf{9.062}\(\,\pm\,\)0.028 & \textbf{24.569}\(\,\pm\,\)0.276\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-At the lower weight \(\eta=10^4\) with the same 20 probes and \(s=0.75\), target MSE was \(7.268\), source MSE \(23.782\) and FID \(20.25\). This reduced source MSE by 15.6\% with smaller changes in both target endpoints. Source rehearsal retained more source reconstruction accuracy than either fingerprint example and incurred a larger target cost.
+\noindent\textbf{Rotated MNIST.} Full target geometry gives the lowest mean target FID (18.08) and the highest mean source MSE (31.055). Target-only and full geometry are close in mean target MSE (6.878 and 6.884). The fingerprint gives the lowest mean source MSE (23.669), compared with 28.550 for ordinary LoRA.
 
-\textbf{Direct check of the local approximation.}
-For the frozen digit model, let \(R_i\) contain the finite responses of Eq.~\eqref{eq:responses} and \(L_i\) the rows \(J_{\Fzero}(x_i)\delta_{ij}/\rho_j\). Let \(K(V)\) apply the Gram and trace normalization of Eqs.~\eqref{eq:responses}--\eqref{eq:normgram} to a row matrix \(V\). For \(n=256\) source-validation images we measured
-\begin{equation}
- e_{\rm resp}=\sqrt{\frac{\sum_i\fro{R_i-L_i}^2}{\sum_i\fro{R_i}^2}},
- \qquad
- e_{\rm Gram}=\sqrt{\frac1n\sum_i\fro{K(R_i)-K(L_i)}^2}.
- \label{eq:linerror}
-\end{equation}
-At the two largest strengths the aggregate linearization error exceeded the energy norm of the actual response. The increasing discrepancy also survived Gram normalization. The finite fingerprint is therefore the appropriate quantity for interpreting these settings. This check measures the pretrained map and cannot identify the cause of an adapted model's downstream performance.
+\medskip
+\noindent\textbf{Mixed-case EMNIST.} Target-only geometry gives the lowest mean on all three metrics. Its FID is 21.64, its target MSE is 10.481 and its source MSE is 19.098. The corresponding baseline means are 22.73, 11.070 and 21.519.
 
-\clearpage
-\subsection{What the frozen decoder changes}\label{sec:tgresults}
-Table~\ref{tab:geometry} reports one checkpoint per geometry view and target, selected by minimum validation target MSE. Baselines belong to the same geometry sweep. On rotated digits the full model reduced target MSE by 7.3\% and FID by 13.6\%, with 6.4\% higher source MSE. The target-only model reduced all three errors. The two views therefore favored different outcomes even on a simple image rotation.
-
-\begin{table}[h]
-\centering\small
-\caption{Target-geometry results at the validation reconstruction selection. Test MSE is multiplied by \(10^3\). Settings are \((\eta,B,\gamma)\). Ordinary LoRA has its own checkpoint in each cohort. All endpoints in a row are from one checkpoint.}\label{tab:geometry}
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-Transfer and method & \((\eta,B,\gamma)\) & Target MSE & Source MSE & Target FID\\
-\midrule
-\multicolumn{5}{@{}l}{\emph{MNIST to \(45^\circ\)-rotated MNIST}}\\
-Ordinary LoRA & -- & 7.267 & 28.478 & 20.39\\
-Full & \((10^3,64,0.001)\) & 6.735 & 30.303 & 17.61\\
-Target-only & \((10^3,32,0.01)\) & 6.637 & 26.177 & 19.44\\
-\midrule
-\multicolumn{5}{@{}l}{\emph{MNIST to mixed-case EMNIST Letters}}\\
-Ordinary LoRA & -- & 11.084 & 21.214 & 22.69\\
-Full & \((1,64,0.1)\) & 11.075 & 21.097 & 22.59\\
-Target-only & \((10^5,32,0.1)\) & 10.093 & 17.278 & 23.08\\
-\midrule
-\multicolumn{5}{@{}l}{\emph{MNIST to uppercase EMNIST ByClass}}\\
-Ordinary LoRA & -- & 9.108 & 25.146 & 24.81\\
-Full & \((10,32,0.1)\) & 9.069 & 24.431 & 23.72\\
-Target-only & \((5000,32,0.1)\) & 9.011 & 23.680 & 25.35\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-On mixed-case letters, the validation-selected full model had nearly the same target error as ordinary LoRA. Target-only reduced target MSE by 8.9\% and source MSE by 18.6\%, with 1.7\% higher FID. Across the complete matched grid, target-only had lower target MSE than full geometry in 54/54 settings on both validation and test. It had lower test source MSE in 46/54 settings and lower test FID in 39/54. These are paired comparisons across weight, batch size and dual rate within one seed.
-
-One operating point illustrates the size of the difference at fixed settings. With \((\eta,B,\gamma)=(1000,32,0.001)\), full geometry yielded target MSE \(12.698\), source MSE \(21.753\) and FID \(30.02\). Target-only yielded \(10.406\), \(18.832\) and \(21.44\), respectively. The latter row reduced the three errors by 6.1\%, 11.2\% and 5.5\% relative to ordinary LoRA. It was highlighted in the original sweep using a score that included test target MSE and test FID. The 54-pair comparison above includes the entire grid.
-
-The completed uppercase cohort used the lower initial learning rate of 0.001. At that rate the selected full model achieved modestly lower values on all three endpoints. An earlier, separate uppercase run at 0.01 stopped when the sampled posterior standard deviation overflowed with a maximum log-variance of 448.26. Both geometric distortions were finite at that step. This numerical failure and the mixed-case reconstruction trade-off concern different experiments.
-
-\clearpage
-\subsection{Measured distortion on letters}\label{sec:measured}
-Across the 54 full mixed-case runs, the selected validation epoch had three properties. The mean worst-view distortion exceeded the measured tolerance, the mean frozen-decoder distortion exceeded the adapted-decoder distortion, and the multiplier was at its cap in every run. Sixteen of the 54 target-only runs reached their empirical tolerance at the selected epoch. Figure~\ref{fig:grid} shows how the geometric and reconstruction outcomes changed as the cap increased.
-
-\begin{figure}[ht]
-\centering
-\pgfplotsset{thesisplot/.style={
- width=\linewidth,height=5.0cm,scale only axis=false,
- xmin=-0.15,xmax=5.15,xtick={0,1,2,3,4,5},xlabel={\(\log_{10}\eta\)},
- axis lines=left,enlarge x limits=false,axis line style={gray!75},
- tick style={gray!70},ymajorgrids=true,grid style={gray!18},
- ticklabel style={font=\scriptsize},label style={font=\small},
- every axis plot/.append style={line width=1.05pt,mark size=2pt}}}
-\begin{minipage}{.486\linewidth}\centering
-\begin{tikzpicture}
-\begin{axis}[thesisplot,ymin=9.6,ymax=17,ytick={10,12,14,16},
- ylabel={Test target MSE \((\times10^3)\)}]
-\addplot[gray,densely dashed,no marks] coordinates {(0,11.084) (5,11.084)};
-\addplot[ink,mark=*] coordinates {(0,11.07518)(1,11.11030)(2,11.47661)(3,13.01784)(4,13.84835)(5,16.17412)};
-\addplot[rust,mark=triangle*] coordinates {(0,11.07084)(1,10.96258)(2,10.48059)(3,10.35679)(4,10.64579)(5,10.28411)};
-\end{axis}
-\end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}{.486\linewidth}\centering
-\begin{tikzpicture}
-\begin{axis}[thesisplot,ymin=0.55,ymax=6.55,ytick={1,2,3,4,5,6},
- ylabel={Validation distortion / tolerance}]
-\addplot[gray,densely dashed,no marks] coordinates {(0,1)(5,1)};
-\addplot[ink,mark=*] coordinates {(0,6.05830)(1,4.85535)(2,2.98303)(3,2.23232)(4,2.09586)(5,2.07672)};
-\addplot[rust,mark=triangle*] coordinates {(0,1.34842)(1,1.29743)(2,1.08862)(3,1.02654)(4,0.99423)(5,0.98271)};
-\end{axis}
-\end{tikzpicture}
-\end{minipage}
-
-{\small \textcolor{ink}{\(\bullet\)}\enspace Full \qquad
- \textcolor{rust}{\(\blacktriangle\)}\enspace Target-only}
-\caption{Mixed-case EMNIST Letters. Each marker is the median across nine configurations at the same cap (three batch sizes by three dual rates, one training seed). The dashed lines denote ordinary LoRA's test MSE at left and the calibrated tolerance at right. The right panel divides each run's validation mean of its active distortion \(a_\theta\) by its own \(\cS(B)\) before aggregation.}\label{fig:grid}
-\end{figure}
-
-At the paired \((1000,32,0.001)\) setting, \(\cS=0.03572\). At the full model's selected epoch, validation mean distortions were \(0.05681\) through the adapted decoder and \(0.08080\) through the frozen decoder. The mean batch maximum was \(0.08080\). The paired target-only model reached \(0.03574\) through the adapted decoder. These measurements locate the larger discrepancy in the frozen view on this target. The runs do not establish a lower bound on achievable distortion.
-
-\textbf{Independent batch check.}
-We also evaluated two separately trained, matched mixed-case checkpoints on 64 newly sampled validation batches of 64 letters each. This pair used Adam at initial rate 0.01, seed 42 and 160 epochs. For ordinary LoRA, the adapted and frozen distortions averaged \(0.05882\) and \(0.29023\). For target-only geometry \((100,64,0.01)\), the corresponding means were \(0.04948\) and \(0.27874\). The paired decrease in adapted-view distortion was \(0.00934\) (Monte Carlo standard error \(0.00030\)). The frozen view had larger distortion on all 64 batches for both checkpoints. The calibrated tolerance was \(0.04166\) (standard error \(0.00050\)). The batch errors describe variation conditional on these checkpoints and validation images. They do not measure training-seed uncertainty.
-
-\clearpage
-\subsection{Controlled rotations of synthetic shapes}\label{sec:synthetic}
-The ellipse and line transfers separate an orientation change from a change of character class. Both retain the source drawing process and use the same \(90^\circ\) target rotation. Table~\ref{tab:synthetic} reports the same validation-target-MSE selection used in Table~\ref{tab:geometry}. For the ellipse fingerprint and geometry studies, even the ordinary LoRA checkpoints differ slightly across cohorts, so the comparison is made within each block.
-
-\begin{table}[h]
-\centering\small
-\caption{Test results on synthetic shifts. The ellipse studies share a source VAE and use separate ordinary LoRA runs. Appendix~\ref{sec:records} identifies each cohort. MSE columns are multiplied by \(10^3\).}\label{tab:synthetic}
-\begin{tabular}{@{}llrrr@{}}
-\toprule
-Target and method & Setting & Target MSE & Source MSE & Target FID\\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Rotated ellipses, fingerprint cohort}}\\
-Ordinary LoRA & -- & 1.375 & 78.425 & 31.07\\
-Fingerprint & \(\eta=10,M=5,s=0.75\) & 1.321 & 76.994 & 30.57\\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Rotated ellipses, target-geometry cohort}}\\
-Ordinary LoRA & -- & 1.368 & 77.982 & 30.70\\
-Full & \((10,64,0.001)\) & 1.336 & 78.426 & 30.27\\
-Target-only & \((100,64,0.01)\) & 1.343 & 79.299 & 32.05\\
-\midrule
-\multicolumn{5}{@{}l}{\emph{Rotated lines, fingerprint cohort}}\\
-Ordinary LoRA & -- & 5.252 & 40.243 & 122.36\\
-Fingerprint & \(\eta=100,M=16,s=0.75\) & 5.170 & 42.892 & 112.99\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-On ellipses, the selected fingerprint reduced target MSE by 3.9\%, source MSE by 1.8\% and FID by 1.6\%. On lines it reduced target MSE by 1.6\% and FID by 7.7\%, with 6.6\% higher source MSE. The ellipse target-geometry cohort contains eighteen full settings and a single target-only setting. The small synthetic test sets and the unequal search budgets limit comparisons between methods. The orthogonal construction in Section~\ref{sec:feasibility} explains how both views \emph{could} preserve geometry under an exact rotation. It makes no prediction about which trained model should win on MSE or FID.
-
-\textbf{Limits of the observed endpoints.}
-Source MSE measures how much information the adapted encoder and decoder retain together on source images. An improvement relative to ordinary LoRA can still leave substantial forgetting relative to the original source VAE. FID uses natural-image features on small grayscale inputs. Its absolute values across letters, lines and ellipses have no common task-specific calibration. Within a given dataset it supplies a separate check on generations from the prior, which neither relational loss constrains directly.
-
-\clearpage
-\section{Experiments needed to complete the study}\label{sec:next}
-\subsection{Does the finite fingerprint transfer from digits to letters?}
-Complete and score the existing mixed-case EMNIST fingerprint study. It covers the same ten letters as the geometry comparison and currently has no complete scored endpoint set. Keep the pretrained digit VAE, target split, rank, optimizer and training budget fixed. Include ordinary LoRA and the equal-weight source-rehearsal control. Use \(M=20\), a common weight and both \(s=0.01\) and \(0.75\) for a direct strength contrast. The completed seed-42 grid can supply this comparison without another hyperparameter search.
-
-Select the retention operating point using validation data alone. Among candidates that retain at least 99\% of ordinary LoRA's validation target MSE gain over the source VAE, select the lowest validation source MSE. If none qualify, report that outcome. Report source MSE, target MSE and target FID side by side. On the same unused source-validation anchors in each arm, also measure the finite fingerprint discrepancy from Eq.~\eqref{eq:fp}. A smaller discrepancy establishes transfer of the measured response geometry. Source reconstruction and target generation determine its practical cost. The matched strength contrast can also be repeated on rotated digits to test the single-seed ordering in Table~\ref{tab:fp}.
-
-\subsection{What limits the full target-geometry objective on letters?}
-Use the existing mixed-case setting \((\eta,B,\gamma)=(1000,32,0.001)\) to compare ordinary LoRA, target-only, frozen-decoder-only and full geometry. Retain a weak full cap as a reference and use identical target draws for evaluation. For every arm measure \(d(X,\Ft)\), \(d(X,\Ht)\), the mean batch maximum, and the fraction of batches on which the frozen view dominates. Record \(\cS(B)\), its sampling error and the multiplier at the selected epoch. Pair these readings with both reconstruction MSEs and FID. This comparison tests whether saturation and the frozen-view gap recur when the optimization is repeated.
-
-A smaller diagnostic addresses the stronger question of attainability. On fixed validation batches, freeze \(D_0\) and fit one free latent code per image to minimize \(d\bigl(X,D_0(Z)\bigr)\), starting from the adapted encoder means and several alternative initializations. Here \(D_0(Z)\) denotes decoding the rows of \(Z\) independently. A solution below tolerance demonstrates that the sampled batch can be represented in the frozen view at that distortion. It does not establish that a shared rank-eight encoder will find such codes on new images. A high attained value from a finite search is an upper bound on the optimum. It cannot prove infeasibility. This diagnostic is necessary only for a claim about the decoder's attainable geometry.
-
-\textbf{Confirmation protocol for both comparisons.}
-Fix the selection rule, source checkpoint, splits, probe bank and evaluation draws before the confirmation runs. Use the same adaptation seeds in every arm, with at least three independently trained seeds in total. Report individual paired differences and their mean and spread. Use validation generations for any FID-based tuning. The existing official test endpoints have already informed exploration. A claim of untouched final performance requires an independent evaluation sample. With the available data, report replication under the locked protocol and identify the reused test set.
+\medskip
+\noindent\textbf{Uppercase EMNIST.} Among the three evaluated methods, full geometry gives the lowest mean target FID (24.16). Target-only geometry gives the lowest mean target MSE (9.062) and source MSE (24.569). The fingerprint result is pending.
 
 \clearpage
 \appendix
-\section{Experimental records and reproducibility}\label{sec:records}
-The study snapshot is identified by revision \texttt{0abf7c0}~\cite{archive}. Tables~\ref{tab:fp}--\ref{tab:synthetic} use the unrounded per-checkpoint metrics from that revision. Percentages in the text use \(100(m_{\rm model}/m_{\rm ordinary}-1)\) within the same cohort. The 99\% retention criterion uses validation \emph{target gain}, defined as the frozen VAE's target MSE minus the model's target MSE. It is distinct from dividing the two adapted models' MSEs.
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\numberwithin{equation}{section}
+\section{Transformation fingerprint derivation}\label{app:fp}
+\subsection{What the finite Gram determines}
+Let \(F:\mathcal X\subseteq\R^d\to\R^q\). For a fixed bank of \(N\) anchors and \(M\) calibrated probes, abbreviate \(y_{ij}=T_{j,t_j}(x_i)\), \(\delta_{ij}=y_{ij}-x_i\), and \(\rho_j=\rho_j(t_j)\). The same \(y_{ij}\) and \(\rho_j\) are used for both maps. In the experiments, calibration accepts measured scales above \(10^{-6}\). Write \(R_i(F)\in\R^{M\times q}\) for the matrix whose \(j\)th row is \(r_{ij}(F;t_j)^\top\). Let \(G_i=R_i(F)R_i(F)^\top/q\). The fingerprint supplied to Eq.~\eqref{eq:fp-objective} is
+\begin{equation}
+ K_i(F)=
+ \begin{cases}
+ G_i, &\text{raw Gram},\\
+ G_i/\max\{\tr G_i,10^{-12}\}, &\text{trace-normalized Gram}.
+ \end{cases}
+ \label{eq:fp-trace}
+\end{equation}
+The loss compares matrices within anchors before averaging. For a fixed anchor, the cosine between two nonzero responses is \(G_{jk}/\sqrt{G_{jj}G_{kk}}\). Above the trace floor, the normalized diagonal entries are fractions of the total response energy. The raw Gram retains that total as well.
 
-\begin{table}[h]
+\noindent\textbf{Distances between transformed outputs.}
+For one anchor suppress \(i\), and let \(b=F(x_i)\), \(b_j=F(y_{ij})\) and \(w_j=b_j-b\). Equation~\eqref{eq:gram-core} gives \(w_j^\top w_k=q\rho_j\rho_k G_{jk}\). Expanding a squared difference yields
+\begin{align}
+ \|b_j-b\|_2^2&=q\rho_j^2G_{jj},\nonumber\\
+ \|b_j-b_k\|_2^2&=q\bigl(\rho_j^2G_{jj}+\rho_k^2G_{kk}
+                                      -2\rho_j\rho_kG_{jk}\bigr).
+ \label{eq:fp-distances}
+\end{align}
+Conversely, the three squared distances in
+\(2w_j^\top w_k=\|b_j-b\|_2^2+\|b_k-b\|_2^2-\|b_j-b_k\|_2^2\)
+recover \(G_{jk}\) because the \(\rho_j\) are known and positive. Equal raw Grams are therefore equivalent to equality of all corresponding distances in these two finite sets of outputs. If trace-normalized Grams are equal and both traces exceed the floor, the raw Grams are proportional. All squared distances then share that same proportionality factor. For a single active probe, trace normalization gives the scalar one whenever its trace exceeds the floor.
+
+A translation or an orthogonal change of output coordinates common to every output of this anchor preserves the raw Gram. This invariance explains why even exact agreement at every sampled anchor does not identify individual output coordinates or the model between probes.
+
+\clearpage
+\subsection{The small-transformation limit}\label{app:local}
+Fix a family \(j\), parameterized on the positive side of its identity, and assume
+\(T_{j,t}(x_i)=x_i+t v_{ij}+o(t)\) at each anchor. A path can be reparameterized this way even when its native identity parameter is nonzero, as for a multiplicative scale of one. Define
+\begin{equation}
+ a_j^2=\frac{1}{Nd}\sum_{i=1}^{N}\|v_{ij}\|_2^2>0.
+ \label{eq:fp-speed}
+\end{equation}
+Dividing the squared RMS in Eq.~\eqref{eq:response-core} by \(t^2\) gives a finite sum of squared norms of \(\delta_{ij}(t)/t\). Each term converges, so \(\rho_j(t)/t\to a_j\). An individual \(v_{ij}\) can vanish. Only the RMS speed over the bank must be positive. This also relates the two notions of strength. On a calibration branch \(t_j(s)\to0\) as \(s\downarrow0\), suppose the requested RMS is attained exactly and \(\rho_{j,\max}>0\). Substituting \(\rho_j(t_j(s))=s\rho_{j,\max}\) into the limit gives
+\begin{equation}
+ t_j(s)=s\,\rho_{j,\max}/a_j+o(s).
+ \label{eq:fp-cal-local}
+\end{equation}
+The calibrated strength is therefore locally proportional to the family's native intensity, with a family-specific conversion factor.
+
+If \(F\) is differentiable at \(x_i\), then \(F(x_i+\delta)-F(x_i)=J_F(x_i)\delta+o(\|\delta\|_2)\) for admissible increments. Substituting \(\delta_{ij}(t)=t v_{ij}+o(t)\) and dividing first by \(t\), then by \(\rho_j(t)/t\), gives the two limits in Eq.~\eqref{eq:local-core}. The vector \(v_{ij}/a_j\) is normalized by a bank-wide RMS. Its length at an individual anchor can differ from one. For two families approaching the identity on their chosen sides, their inner product converges to
+\begin{equation}
+ [G_i(F)]_{jk}\longrightarrow
+ \frac{v_{ij}^\top J_F(x_i)^\top J_F(x_i)v_{ik}}{q\,a_j a_k}.
+ \label{eq:pullback}
+\end{equation}
+This is the pullback of the output Euclidean inner product on the measured directions. It remains meaningful when \(J_F\) is rank deficient. The diagonal is a directional quadratic form of the type compared in 2ndMatch~\cite{zheng}. The off-diagonals describe the interaction between distinct transformation tangents. A finite bank constrains the resulting bilinear form on their span. Even spanning the input space would identify \(J_F^\top J_F\), which can be unchanged under an orthogonal change of output coordinates in \(J_F\). With the trace floor in Eq.~\eqref{eq:fp-trace}, normalization is a continuous operation on positive-semidefinite matrices and can also be applied to the limit.
+
+\noindent\textbf{What a small RMS certifies.}
+For fixed \(N,d\), \(\max_i\|\delta_{ij}(t)\|_2\le\sqrt{Nd}\,\rho_j(t)\). Thus vanishing RMS forces every displacement in the bank to vanish. Differentiability then makes the error in replacing each scaled response by \(J_F(x_i)\delta_{ij}(t)/\rho_j(t)\) tend to zero. A \emph{particular directional limit} additionally requires a limiting scaled direction, as in Eq.~\eqref{eq:fp-speed}. In numerical calibration \(\rho_{j,\max}\) is measured on the chosen path and the requested RMS is attained within tolerance. A single positive \(s\) gives no bound on the variation of the model derivative. The limit above concerns the mathematical family before numerical thresholds are applied.
+
+\clearpage
+\subsection{The finite response and the error of linearization}\label{app:finite}
+Suppose \(c(u)=T_{j,u}(x_i)\) is continuously differentiable by pieces on \([0,t]\), \(c(0)=x_i\), and \(F\) is continuously differentiable on a neighborhood of the path. On each smooth piece the chain rule gives \((F\circ c)'(u)=J_F(c(u))\dot c(u)\). Integrating and summing the endpoint differences proves Eq.~\eqref{eq:finite-core}. The same argument holds for an absolutely continuous composition with this derivative almost everywhere. Equation~\eqref{eq:fp-distances} continues to hold for discrete transformations for which a path derivative is unavailable.
+
+A straight segment gives a second useful representation whenever it lies in the domain of \(F\). With \(\delta_{ij}=y_{ij}-x_i\), write
+\begin{equation}
+ \bar J_{ij}=\int_0^1J_F(x_i+u\delta_{ij})\,du,\qquad
+ r_{ij}=\bar J_{ij}\delta_{ij}/\rho_j .
+ \label{eq:fp-chord}
+\end{equation}
+It follows that the finite Gram uses
+\(\delta_{ij}^\top\bar J_{ij}^\top\bar J_{ik}\delta_{ik}/(q\rho_j\rho_k)\).
+The two averaged Jacobians can correspond to different segments. In particular this expression cannot in general be recovered by evaluating \(J_F^\top J_F\) at the anchor. The same line-integral identity underlies completeness of integrated gradients for scalar outputs~\cite[Prop.~1]{sundararajan}.
+
+If \(J_F\) is \(L\)-Lipschitz in operator norm along the segment, subtract \(J_F(x_i)\delta_{ij}/\rho_j\) from Eq.~\eqref{eq:fp-chord}. Bounding the integrand by \(Lu\|\delta_{ij}\|_2^2/\rho_j\) gives
+\begin{equation}
+ \left\|r_{ij}-\frac{J_F(x_i)\delta_{ij}}{\rho_j}\right\|_2
+ \le \frac{L\,\|\delta_{ij}\|_2^2}{2\rho_j}.
+ \label{eq:fp-error}
+\end{equation}
+This is an absolute error bound. Its size relative to the response can be substantial if the leading directional derivative nearly vanishes. For example, let \(F(z)=z^2\), \(x=0\), and \(T_t(0)=t>0\) with a single scalar anchor. Then \(\rho(t)=t\), \(J_F(0)=0\), and \(r(F;t)=t\) exactly. The local limit is correct although the finite response is entirely missed by the anchor derivative.
+
+\begin{figure}[ht]
+\centering\fingerprintplate
+\caption{Finite response and local prediction for the pretrained VAE on a held-out MNIST digit. From left to right, a horizontal translation displaces the input by 0.022, 0.219, 1.250 and 2.375 pixels. The middle row is \(F(x+\delta)-F(x)\) and the lower row is \(J_F(x)\delta\) for the same endpoint. They share the display range \([-1,1]\), with mid-gray denoting zero.}\label{fig:chord}
+\end{figure}
+
+\clearpage
+\section{Target geometry derivation}\label{app:tg}
+\subsection{Centered similarities and pairwise distances}
+Stack \(B\ge2\) observations in the rows of \(X\in\R^{B\times p}\). With \(\mathbf1\) denoting the \(B\)-vector of ones, mean subtraction and the corresponding Gram are given by
+\begin{equation}
+ C=I_B-\tfrac1B\mathbf1\mathbf1^\top,\qquad G(X)=(CX)(CX)^\top .
+ \label{eq:center}
+\end{equation}
+For \(\Delta(X)_{ij}=\|x_i-x_j\|_2^2\), expanding the square after centering yields \(\Delta_{ij}=G_{ii}+G_{jj}-2G_{ij}\). Multiplication on both sides by \(C\) removes the two diagonal contributions because \(C\mathbf1=0\). Since \(CGC=G\), this gives the inverse relation~\cite{gower}
+\begin{equation}
+ G(X)=-\tfrac12 C\Delta(X)C .
+ \label{eq:tg-distances}
+\end{equation}
+Together the two identities establish the equivalence of Gram equality and distance equality used in Section~\ref{sec:tg}. Away from equality the numerical loss is a relative error in centered Grams. For \(B=2\), it simplifies to
+\begin{equation}
+ d(X,Y)=\left(\frac{\|y_1-y_2\|_2^2}{\|x_1-x_2\|_2^2}-1\right)^2
+ \qquad (x_1\ne x_2).
+ \label{eq:tg-pair}
+\end{equation}
+For \(Y=aXQ+\mathbf1 b^\top\) with \(Q\) orthogonal, \(G(Y)=a^2G(X)\) and \(d(X,Y)=(a^2-1)^2\). A constant reconstruction has distortion one. Its geometric gradient with respect to the reconstructed outputs vanishes at exact collapse because \(CY=0\). The experiments require \(\|G(X)\|_{\mathrm F}^2>10^{-12}\).
+
+\subsection{Calibration and the two target views}
+For a reconstruction \(h\), let \(d_h(X)=d(X,h(X))\), with \(h\) applied row by row. Draw \(K=128\) batches \(S_k\) of size \(B\) from source validation data, without replacement within a batch. The source tolerance, with no added margin, is
+\begin{equation}
+ \cS(B)=K^{-1}\sum_{k=1}^K d_{F_0}(S_k),\qquad F_0=D_0\circ E_0 .
+ \label{eq:tg-calibration}
+\end{equation}
+The target and source batches use the same size \(B\). Write \(F_\theta=D_\theta\circ E_\theta\) and \(H_\theta=D_0\circ E_\theta\). With expectation over target batches, the soft constraint is
+\begin{align}
+ a_\theta(X)&=
+ \begin{cases}
+ d_{F_\theta}(X), &\text{target-only geometry},\\
+ \max\{d_{F_\theta}(X),d_{H_\theta}(X)\}, &\text{full geometry},
+ \end{cases}\nonumber\\
+ \mathcal J_{\rm TG}(\theta)&=\mathcal L_T(\theta)+
+ \eta[\E_Xa_\theta(X)-\cS(B)]_+,\qquad [u]_+=\max(u,0).
+ \label{eq:tg-soft}
+\end{align}
+For the full variant, zero penalty implies that the mean distortion of each view is within tolerance. The converse can fail when different views dominate on different batches.
+
+\clearpage
+\subsection{Optimizing the soft constraint}
+For \(v=\E_Xa_\theta(X)-\cS(B)\) and \(\eta>0\), the identity
+\begin{equation}
+ \eta[v]_+=\max_{0\le\lambda\le\eta}\lambda v
+ \label{eq:tg-dual}
+\end{equation}
+follows by taking the upper endpoint when \(v>0\) and the lower endpoint when \(v<0\). Model parameters descend the sampled base loss plus \(\eta u_t(a_\theta(X_t)-\cS(B))\) at fixed \(u_t\). The normalized multiplier uses the same pre-update distortion and dual learning rate \(\gamma\),
+\begin{equation}
+ u_0=0,\qquad u_{t+1}=\operatorname{clip}_{[0,1]}
+ \!\left(u_t+\gamma[a_{\theta_t}(X_t)-\cS(B)]\right).
+ \label{eq:tg-update}
+\end{equation}
+When the frozen view has the larger distortion, the geometric gradient reaches the adapted encoder through \(D_0\). The base loss still updates the adapted decoder. The finite multiplier cap allows a tradeoff between target fit and distortion.
+
+\subsection{An exact case for the full objective}
+Suppose \(y=Qx\) is an orthogonal transformation of a source observation that preserves the image domain. Set \(E_*(y)=E_0(Q^\top y)\) and \(D_*(z)=QD_0(z)\). The two views produce \(QF_0(x)\) and \(F_0(x)\). Since an orthogonal transformation preserves the Gram, every paired row batch \(Y=SQ^\top\) satisfies
+\begin{equation}
+ d_{F_*}(Y)=d_{H_*}(Y)=d_{F_0}(S).
+ \label{eq:tg-witness}
+\end{equation}
+The expected full distortion therefore equals the population source tolerance. This gives one compatible construction in function space. Finite calibration, restrictions on adapter rank and nonorthogonal domain shifts fall outside that guarantee. Figure~\ref{fig:views} illustrates the two decoder views in the empirical setting.
+
+\begin{figure}[ht]
+\centering\resizebox{.72\linewidth}{!}{\decoderplate}
+\caption{Two readings of five mixed-case EMNIST validation images. Both output rows use the same codes from an adapted encoder. The full objective compares each reconstruction batch with the original observations. A separate target-only checkpoint supplies this illustration.}\label{fig:views}
+\end{figure}
+
+\clearpage
+\section{Training details and experimental records}\label{app:protocol}
+\subsection{The common adaptation objective}
+The encoder defines a diagonal Gaussian \(q_\theta(z\mid x)\), with mean \(\mu_\theta(x)\), and the prior is \(p(z)=\mathcal N(0,I)\). The decoder \(D_\theta(z)\) outputs the sigmoid of its pixel logits. With \(P_T\) the target training distribution, the shared objective is~\cite{kingma}
+\begin{equation}
+ \mathcal L_T(\theta)=\E_{x\sim P_T}\!\left[
+ \E_{z\sim q_\theta(\cdot\mid x)}\ell(x,D_\theta(z))+
+ \beta\,\mathrm{KL}\!\left(q_\theta(\cdot\mid x)\,\|\,p(z)\right)\right],
+ \label{eq:vae}
+\end{equation}
+where \(\ell\) sums binary cross-entropy over the \(d=q=784\) grayscale pixel targets. We use a reparameterized latent draw in the training loss and the posterior mean for the geometric terms and reconstruction MSE. The VAE has four convolutional stages, 16 latent coordinates and \(\beta=1.7\).
+
+For a matrix weight, LoRA adds \((\alpha/r)UV\) to a frozen \(W_0\), where \(U\) has \(r\) columns and \(V\) has \(r\) rows~\cite{hu}. The experiments use \(r=8\) and \(\alpha=4\). Encoder and decoder adapters are trained with Adam, a batch size of 128, an initial learning rate of \(0.001\), and learning-rate reduction on a validation plateau.
+
+\subsection{Selected regularizer settings}
+Table~\ref{tab:configs} lists the eight regularized configurations contributing to Table~\ref{tab:results}. Ordinary LoRA has no geometry penalty. The fingerprint uses 300 class-balanced source-training anchors and 20 transformations per digit, with ten anchors per update. Geometry uses separate target batches of size \(B\) for the penalty. Its validation objective uses the mean batch distortion over 64 fixed validation batches.
+
+\begin{table}[ht]
 \centering\small
-\caption{Study records. The cohort names link to the versioned per-run metrics. Counts exclude ordinary LoRA, rehearsal and frozen-decoder-only controls. Geometry counts are full / target-only.}\label{tab:records}
-\begin{tabular}{@{}llr@{}}
+\caption{Selected configurations. For the fingerprint, \(M\) is the number of transformations and \(s\) is their calibrated strength. For target geometry, \(B\) is the geometry batch size and \(\gamma\) is the dual learning rate.}\label{tab:configs}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr l r l@{}}
 \toprule
-Target & Cohort & Scored configurations\\
+Target & ID & Method & \(\eta\) & Settings\\
 \midrule
-Rotated MNIST & \studyfile{ablations/vae_mnist_rotated_mnist_output_gram/results/metrics.csv}{Transformation fingerprint} & 114\\
- & \studyfile{ablations/vae_mnist_target_geometry/results/metrics.csv}{Target geometry} & 72 / 45\\
-EMNIST Letters & \studyfile{ablations/vae_mnist_emnist_target_geometry/results/metrics.csv}{Target geometry} & 54 / 54\\
-Uppercase ByClass & \studyfile{ablations/vae_mnist_upper_emnist_target_geometry/results/metrics.csv}{Target geometry} & 24 / 24\\
-Rotated ellipses & \studyfile{ablations/vae_ellipsis_rotated_ellipsis_output_gram_2/results/metrics.csv}{Transformation fingerprint} & 116\\
- & \studyfile{ablations/vae_ellipsis_target_geometry/results/metrics.csv}{Target geometry} & 18 / 1\\
-Rotated lines & \studyfile{ablations/vae_lines_rotated_lines_output_gram_beta_2/results/metrics.csv}{Transformation fingerprint} & 63\\
+Rotated MNIST & 3 & Fingerprint & 100 & \(M=20,\ s=0.75\), trace off\\
+ & 6 & Full geometry & 10000 & \(B=128,\ \gamma=0.001\)\\
+ & 9 & Target-only geometry & 100 & \(B=32,\ \gamma=0.001\)\\
+\addlinespace[4pt]
+Mixed-case EMNIST & 14 & Fingerprint & 10 & \(M=20,\ s=0.01\), trace on\\
+ & 16 & Full geometry & 10 & \(B=32,\ \gamma=0.1\)\\
+ & 18 & Target-only geometry & 1000 & \(B=32,\ \gamma=0.001\)\\
+\addlinespace[4pt]
+Uppercase EMNIST & 10 & Full geometry & 10 & \(B=32,\ \gamma=0.1\)\\
+ & 12 & Target-only geometry & 1000 & \(B=32,\ \gamma=0.001\)\\
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-For Figure~\ref{fig:grid}, the mixed-case grid is
-\(\eta\in\{1,10,10^2,10^3,10^4,10^5\}\),
-\(B\in\{32,64,128\}\), and
-\(\gamma\in\{0.001,0.01,0.1\}\).
-Each run contributes its per-run test score and the fixed-bank validation means at the epoch of minimum total validation objective. The paired example in Section~\ref{sec:tgresults} uses full run \texttt{cf645d9943} (epoch 157) and target-only run \texttt{cb7e74907c} (epoch 114). The right panel first divides each validation mean by the run's batch-size-specific tolerance.
-
-For Eq.~\eqref{eq:linerror} all twenty probe families and their order come from run \texttt{493edb65e2}. They cover translations, rescaling, aspect ratio, shears, stroke thickness, blur, contrast, rotation, gamma, binarization, waves, perspective, swirl, radial distortion, sharpening and vignette. Calibration used the original 300 source-training anchors (30 per class). A uniform sample without replacement of 256 source-validation images (generator seed 2026) was shared across strengths. The local prediction used automatic Jacobian--vector products in the direction of the \emph{actual} input displacement for each endpoint.
-
-The independent batch check in Section~\ref{sec:measured} uses matched mixed-case models selected at epoch 160, with the regularized model at \((100,64,0.01)\). Both use the same 64 draws from the mixed-case validation split (generator seed 2027). Figures~\ref{fig:chord} and~\ref{fig:views} use the first digit and the first five letters in the respective validation draws, quantized to 17 gray levels for display. The paired Monte Carlo standard error is the sample standard deviation of the 64 within-batch differences divided by eight. The editable manuscript contains the inference procedure for both numerical checks.
+\noindent\textbf{Experimental records.}
+The \studyfile{ablations/vae_mnist_selected_seeds/results/metrics.csv}{individual test scores},
+\studyfile{config/ablation_vae_mnist_selected_seeds.yaml}{seed assignments} and
+\studyfile{output/ablation_shortlist.csv}{selection record} are available at revision \texttt{883623b}~\cite{archive}. The configuration numbers in Table~\ref{tab:configs} identify the corresponding selections. Figure~\ref{fig:chord} uses a held-out MNIST digit from the pretrained source model. Figure~\ref{fig:views} uses five validation letters from a separate mixed-case target-only model (\(\eta=100\), \(B=64\), \(\gamma=0.01\)). Neither illustration contributes any score to Table~\ref{tab:results}.
 
 \smallskip
-\noindent\textbf{Draft preparation.} OpenAI Codex assisted with drafting, literature retrieval, mathematical exposition, and the two additional checkpoint analyses. The reported adaptation sweeps are the project's previously recorded experiments.
+\noindent\textbf{Draft preparation.} OpenAI Codex assisted with manuscript preparation, literature retrieval, mathematical exposition, illustrations and verification of the recorded metrics.
 
 \clearpage
 \phantomsection
 \addcontentsline{toc}{section}{References}
 \begin{thebibliography}{99}\small
 \bibitem{archive}
-G.~Albano. \emph{Domain Knowledge Analysis for Generative Models}. Research software and experimental records, revision \texttt{0abf7c0}, 2026.
+G.~Albano. \emph{Domain Knowledge Analysis for Generative Models}. Research software and experimental records, revision \texttt{883623b}, 2026.
 \href{\studyurl/tree/\studyrev}{Versioned research archive}.
 
 \bibitem{chong}
@@ -968,6 +899,10 @@ M.~Heusel, H.~Ramsauer, T.~Unterthiner, B.~Nessler, and S.~Hochreiter. GANs trai
 \bibitem{hu}
 E.~J. Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, L.~Wang, and W.~Chen. LoRA: Low-rank adaptation of large language models. In \emph{ICLR}, 2022.
 \href{https://openreview.net/forum?id=nZeVKeeFYf9}{Proceedings}.
+
+\bibitem{huang}
+H.~Huang, R.~Wang, J.~Zhao, W.~Deng, D.~Zhou, J.~Luan, Y.~Wu, and Y.~Zhu. Restoring initial noise sensitivity in text-to-image distillation via geometric alignment. In \emph{ICML}, PMLR 306, 47871--47890, 2026.
+\href{https://proceedings.mlr.press/v306/huang26bj.html}{Proceedings}.
 
 \bibitem{kingma}
 D.~P. Kingma and M.~Welling. Auto-encoding variational Bayes. In \emph{ICLR}, 2014.
@@ -997,6 +932,10 @@ P.~Simard, B.~Victorri, Y.~LeCun, and J.~Denker. Tangent Prop: A formalism for s
 S.~Srinivas and F.~Fleuret. Knowledge transfer with Jacobian matching. In \emph{ICML}, 2018.
 \href{https://proceedings.mlr.press/v80/srinivas18a.html}{Proceedings}.
 
+\bibitem{sundararajan}
+M.~Sundararajan, A.~Taly, and Q.~Yan. Axiomatic attribution for deep networks. In \emph{ICML}, PMLR 70, 3319--3328, 2017.
+\href{https://proceedings.mlr.press/v70/sundararajan17a.html}{Proceedings}.
+
 \bibitem{sushko}
 V.~Sushko, R.~Wang, and J.~Gall. Smoothness similarity regularization for few-shot GAN adaptation. In \emph{ICCV}, 2023.
 \href{https://arxiv.org/abs/2308.09717}{Paper}.
@@ -1004,108 +943,9 @@ V.~Sushko, R.~Wang, and J.~Gall. Smoothness similarity regularization for few-sh
 \bibitem{tung}
 F.~Tung and G.~Mori. Similarity-preserving knowledge distillation. In \emph{ICCV}, 2019.
 \href{https://arxiv.org/abs/1907.09682}{Paper}.
+\bibitem{zheng}
+C.~Zheng and E.~Shlizerman. 2ndMatch: Finetuning pruned diffusion models via second-order Jacobian matching. In \emph{CVPR}, 2026.
+\href{https://openaccess.thecvf.com/content/CVPR2026/papers/Zheng_2ndMatch_Finetuning_Pruned_Diffusion_Models_via_Second-Order_Jacobian_Matching_CVPR_2026_paper.pdf}{Proceedings}.
+
 \end{thebibliography}
 \end{document}
-
-% Supplemental analysis, excluded from the typeset manuscript.
-% Copy the Python between the two markers into a .py file and execute it
-% from the root of the cited project with its PyTorch environment.
-% BEGIN CHECKPOINT ANALYSIS
-"""Inference checks for the two geometric regularizers. Run from the project root."""
-from pathlib import Path
-
-import torch
-import yaml
-
-from domain_knowledge_analysis.adapters.manager import LoRAManager
-from domain_knowledge_analysis.regularizers.target_geometry import (
-    GeometryBatchSampler, centered_gram, geometry_distortion,
-)
-from domain_knowledge_analysis.utils.dataset_utils import create_train_validation_datasets
-from domain_knowledge_analysis.utils.utils import (
-    calibrate_transformation, create_model, find_maximum_strength, select_anchor_points,
-)
-
-ROOT = Path("runs/vae_mnist_lr_0.001_29_jul_1606_B_beta_1.7_LD_16")
-STRENGTHS = (0.01, 0.10, 0.50, 0.75)
-
-
-def load_checkpoint(path, adapted=False):
-    saved = torch.load(path, map_location="cpu", weights_only=True)
-    config = saved["config"]
-    model = create_model(config)
-    if adapted:
-        LoRAManager(model, config).inject_adapters()
-    model.load_state_dict(saved["model_state_dict"], strict=True)
-    return model.eval().requires_grad_(False), config, saved["epoch"]
-
-
-def fingerprint(model, source_config):
-    study = Path("ablations/vae_mnist_rotated_mnist_output_gram/models")
-    cfg_path = next(study.glob("*493edb65e2/config.yaml"))
-    cfg = yaml.safe_load(cfg_path.read_text())
-    anchors = select_anchor_points(cfg, "mnist", device="cpu")
-    _, validation = create_train_validation_datasets(source_config, "mnist")
-    ids = torch.randperm(len(validation), generator=torch.Generator().manual_seed(2026))[:256]
-    images = torch.stack([validation[int(i)][0] for i in ids])
-    families = cfg["lora"]["regularizer"]["transformations"]
-    banks = {s: [] for s in STRENGTHS}
-    for family in families:
-        limit, max_rms = find_maximum_strength(family, anchors, 100)
-        for s in STRENGTHS:
-            op, meta = calibrate_transformation(family, anchors, s * max_rms, 100, limit)
-            banks[s].append((op, meta["achieved_input_rms"]))
-    for s, bank in banks.items():
-        nerr = energy = gram_error = 0.0
-        for x in images.split(32):
-            y = model.deterministic_forward(x)
-            finite, linear = [], []
-            for op, scale in bank:
-                xt = op(x)
-                _, jvp = torch.func.jvp(model.deterministic_forward, (x,), (xt - x,))
-                finite.append(((model.deterministic_forward(xt) - y) / scale).flatten(1))
-                linear.append((jvp / scale).flatten(1))
-            r = torch.stack(finite, dim=1).double()
-            j = torch.stack(linear, dim=1).double()
-            nerr += (r-j).square().sum().item()
-            energy += r.square().sum().item()
-            def gram(v):
-                g = v @ v.transpose(1, 2) / v.shape[-1]
-                return g / g.diagonal(dim1=1, dim2=2).sum(1).clamp_min(1e-12)[:,None,None]
-            gram_error += (gram(r)-gram(j)).square().sum().item()
-        print("fingerprint s, response relative error, Gram RMS error",
-              s, (nerr / energy)**0.5, (gram_error / len(images))**0.5, flush=True)
-
-
-def target_geometry(source):
-    checkpoints = ["adapt_vae_mnist_emnist_finetuned_on_emnist_03_nov_1037_rank_8_alpha_4",
-                   "REG_adapt_vae_mnist_emnist_finetuned_on_emnist_03_nov_1327_target_geometry_target_only_eta_100.0_B_64_rank_8_alpha_4"]
-    models, configs, epochs = zip(*(load_checkpoint(ROOT/name/"checkpoints/best.pt", adapted=True)
-                                    for name in checkpoints))
-    _, validation = create_train_validation_datasets(configs[0], "emnist")
-    sampler = GeometryBatchSampler(validation, 64, seed=2027)
-    records = []
-    for _ in range(64):
-        x = sampler.sample("cpu")
-        g = centered_gram(x.double())
-        batch = []
-        for model in models:
-            z, _ = model.encoder(x)
-            d_f = geometry_distortion(g, model.decoder(z).sigmoid().double()).item()
-            d_h = geometry_distortion(g, source.decoder(z).sigmoid().double()).item()
-            batch.append((d_f, d_h, max(d_f,d_h), float(d_h > d_f)))
-        records.append(batch)
-    values = torch.tensor(records, dtype=torch.float64)
-    diff = values[:,1] - values[:,0]
-    print("geometry columns: adapted, frozen, maximum, fraction frozen larger")
-    print("epochs", epochs, "means", values.mean(0).tolist())
-    print("means of paired differences", diff.mean(0).tolist(), "MC SE", (diff.std(0)/8).tolist())
-
-
-if __name__ == "__main__":
-    torch.set_num_threads(3)
-    with torch.no_grad():
-        source, source_config, _ = load_checkpoint(ROOT/"checkpoints/best.pt")
-        target_geometry(source)
-        fingerprint(source, source_config)
-% END CHECKPOINT ANALYSIS

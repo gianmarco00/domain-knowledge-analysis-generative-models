@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "task": "emnist",
+  "number": "all",
+  "seed": 17,
+  "salt": 6492375402731868841,
+  "next_id": 12,
+  "checkpoints": {
+    "source": "9fb90dd92e163e4478a899e83c675d1117ce9c2ae1a3d1fd1e1f861d84636866",
+    "ordinary": "1c14635683311ce4a9801c1e164cabf6fc9889a9a8fcf2bafa9aee19463d2e98",
+    "run_14": "71e0c691fd09b86dddaffa8a6ce0f36be494a4432fefb973a415befbf5f06e04",
+    "run_16": "857a99e14e4f2697b9118bc74dfed2663121b5c334b21e4c0744fb3948db9627",
+    "run_18": "3f6320f5f4b25441720bc5f12cb6f5ed3670e790b1363e4e6250e988276eb6d9"
+  },
+  "saved": []
+}

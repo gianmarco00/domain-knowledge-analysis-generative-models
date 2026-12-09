@@ -1,0 +1,51 @@
+% Standalone companion to the thesis. Compile with pdfLaTeX.
+\documentclass[11pt,a4paper]{article}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage{amsmath,amssymb,xcolor}
+\usepackage[margin=26mm]{geometry}
+\usepackage[colorlinks=true,urlcolor=blue!40!black]{hyperref}
+\hypersetup{pdftitle={Experiments to test what the regularizers preserve},pdfauthor={Gianmarco Albano}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\newcommand{\E}{\mathbb E}
+\begin{document}
+{\small\sffamily Research planning note \hfill 9 December 2026}\par
+{\LARGE\bfseries Experiments to test what the regularizers preserve\par}
+\smallskip
+The thesis compares target FID, target MSE and source MSE. Those measures establish how the selected models perform. They leave open whether an observed change comes from preserving finite responses, matching local sensitivity, or satisfying a geometric tolerance. The first two proposals use existing checkpoints. A training comparison is justified only if the first diagnostic shows a difference worth testing. None of these proposals contributes a result to the manuscript.
+
+\section*{1\quad Measure when a tangent predicts a finite response}
+\textbf{Question.} At the strengths actually used for training, how much of each output change does the anchor Jacobian predict? Does the fingerprint preserve relationships on source images that were never used as anchors?
+
+\textbf{Comparison.} Extend the earlier frozen-model check to ordinary LoRA and the selected fingerprint checkpoints for rotated MNIST and mixed-case EMNIST, for seeds 42, 17 and 73. Within each seed use the same source validation images, excluding training anchors, and the same endpoints for all models. Reuse the training-anchor calibration for each probe. Evaluate the same 20 families at \(s\in\{0.01,0.10,0.50,0.75\}\) and record their achieved input RMS values. This varies strength within a model without changing its training history.
+
+For each endpoint displacement \(\delta=T(x)-x\), compare \(r=[F(x+\delta)-F(x)]/\rho\) with \(\ell=J_F(x)\delta/\rho\) computed by automatic differentiation. The two use the same input displacement, so the test isolates nonlinearity of the model along that displacement. For each family and strength plot
+\[
+ e_j(s)=\left(\frac{\sum_i\|r_{ij}-\ell_{ij}\|_2^2}
+                         {\sum_i\|r_{ij}\|_2^2}\right)^{1/2}.
+\]
+Show absolute error and signal energy for near-zero responses, where a relative error can be misleading. Repeat a small subset of the weakest probes in double precision to check for cancellation. Huang et al.\ also vary the finite-difference scale in their text-to-image distillation study (\href{https://arxiv.org/pdf/2606.01651}{Appendix A}).
+
+\textbf{What to plot.} Alongside the error curves, show the mean held-out source-model Gram and two matrices of entrywise RMS change from the source model, one for each adapted method. Label both axes with transformation names and use the same color scale for the two change matrices. For each trained variant use its own normalization, and evaluate its paired baseline with that same choice. Compute the squared difference within each anchor before averaging. Separate diagonal from off-diagonal error and show total response energy alongside trace-normalized results. This figure would reveal which transformation pairs move under adaptation. A lower Gram error can support relational preservation even if individual response vectors differ.
+
+\clearpage
+\section*{2\quad Test which decoder sets the target-geometry penalty}
+\textbf{Question.} On mixed-case EMNIST, can the adapted decoder preserve the geometry of real letters while the frozen decoder loses it? The training logs already record distortion. The useful addition is a paired comparison of both decoders on held-out batches shared by all methods within each seed, including ordinary LoRA.
+
+Use the selected full and target-only models, which both use \(B=32\) on this task. For each seed, draw one fixed evaluation bank from its target validation split, independently of the batches used to score its geometry objective. Reuse this bank across methods. Apply both decoders to each model's \emph{same} adapted codes. Record \(d_F\), the adapted-view distortion, and \(d_H\), the frozen-view distortion, per batch. Report the mean of each, the mean of the per-batch maximum, and the fraction of batches with \(d_H>d_F\). Mark the training tolerance \(\widehat c_S(32)\) for that seed on the plot. Apply the hinge only \emph{after} averaging the maxima, exactly as in the training objective. The selected methods use different penalty weights and dual learning rates. Use an existing matched setting if attributing a difference specifically to the choice of decoder views. As a numerical control, apply the pixel-permutation construction in Appendix B of the thesis. Both views should reproduce the source distortion on each paired batch.
+
+\textbf{Conditional feasibility check.} If the frozen view repeatedly exceeds tolerance, freeze both decoders of a full model and optimize the latent codes \(Z\) directly for each evaluation batch \(X\), minimizing \(\max\{d(X,D_\theta(Z)),d(X,D_0(Z))\}\). Include the original encoder codes among the candidates and use multiple starts. This tests whether removing the shared encoder restriction permits lower distortion, analogous to local refinement in \href{https://proceedings.mlr.press/v80/cremer18a.html}{Cremer et al.} Reaching the tolerance \emph{on average} demonstrates a feasible set of free codes on the sampled bank. It does not demonstrate feasibility for one shared encoder. Any attained distortion is an upper bound on the minimum possible distortion. Failure to find suitable codes cannot establish impossibility.
+
+\section*{3\quad Isolate the value of finite changes in training}
+Proceed if Experiment 1 shows a reproducible departure from the local prediction. On rotated MNIST, compare the raw finite fingerprint with one built from \(J_F(x)\delta/\rho\) for both the pretrained and adapted maps. Keep the 20 transformations, actual endpoints, normalization, rank, seed pairing and update budget identical within each comparison. Use \(s=0.75\) for the main contrast and \(s=0.01\) as a near-identity control. Reuse matching finite runs already available. Allow both losses the same validation-only tuning budget for \(\eta\), since their scales may differ. The local variant requires differentiation of the Jacobian--vector product with respect to the trainable parameters.
+
+Report the three thesis metrics and the held-out Gram discrepancy, with paired differences by training seed. A divergence at large strength that shrinks at small strength would support a role for finite changes in this setting. Similar performance despite different response geometries would limit that explanation.
+
+\smallskip
+\textbf{Reporting boundary.} Keep images and model-selection rules fixed before comparing checkpoints. Show individual seed differences. Batch resampling quantifies evaluation variability within a seed and cannot replace independent training seeds. Completing the pending uppercase fingerprint entry is a separate requirement for the benchmark table.
+\end{document}

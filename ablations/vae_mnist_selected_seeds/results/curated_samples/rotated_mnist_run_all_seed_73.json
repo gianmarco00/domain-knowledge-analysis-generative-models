@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "task": "rotated_mnist",
+  "number": "all",
+  "seed": 73,
+  "salt": 4237068302758406322,
+  "next_id": 6,
+  "checkpoints": {
+    "source": "9fb90dd92e163e4478a899e83c675d1117ce9c2ae1a3d1fd1e1f861d84636866",
+    "ordinary": "c76ed993ac1919bea446cf7e10f89537d6ff8507d4107e8c53ffd958f09deb41",
+    "run_3": "2db40a1531ee35eebc25e9fa4d5e79f4081028e840b4780951eee6e31979c253",
+    "run_6": "5da218fe8168454b5bf3513dd8e4c0ce65b6bba198a018cee39f6a66874ca8cb",
+    "run_9": "90db391048f042179c678edd9405828a9743f81b23fba391fb8fa7d852cda07e"
+  },
+  "saved": []
+}
