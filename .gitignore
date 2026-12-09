@@ -16,3 +16,19 @@ datasets/transformed/
 datasets/EMNIST/
 ablations/**/models/**/*.pt
 !ablations/vae_mnist_selected_seeds/**/models/**/*.pt
+
+# Seed-42 checkpoints for the selected-seed configurations (runs 3, 6, 9, 10, 12, 14, 16, 18 + vanilla benchmarks)
+# Rotated MNIST: vanilla, 3, 6, 9
+!ablations/vae_mnist_target_geometry/models/target_geometry_ordinary_lora_seed_42_eta_0_B_0_08409eae5f/checkpoints/best.pt
+!ablations/vae_mnist_rotated_mnist_output_gram_unnormalized/models/output_gram_seed_42_eta_100_M_20_s_0.75_7798151e4d/checkpoints/best.pt
+!ablations/vae_mnist_target_geometry/models/target_geometry_full_seed_42_eta_10000_B_128_c796fe2858/checkpoints/best.pt
+!ablations/vae_mnist_target_geometry/models/target_geometry_target_only_seed_42_eta_100_B_32_7d720bb87b/checkpoints/best.pt
+# Upper EMNIST: vanilla, 10, 12
+!ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_ordinary_lora_seed_42_eta_0_B_0_e4f4f2091f/checkpoints/best.pt
+!ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_32_8e4775071d/checkpoints/best.pt
+!ablations/vae_mnist_upper_emnist_target_geometry/models/target_geometry_target_only_seed_42_eta_1000_B_32_51a594cd3a/checkpoints/best.pt
+# EMNIST: vanilla, 14, 16, 18
+!ablations/vae_mnist_emnist_target_geometry/models/target_geometry_ordinary_lora_seed_42_eta_0_B_0_7a8f6b6d57/checkpoints/best.pt
+!ablations/vae_mnist_emnist_output_gram/models/output_gram_seed_42_eta_10_M_20_s_0.01_8174623304/checkpoints/best.pt
+!ablations/vae_mnist_emnist_target_geometry/models/target_geometry_full_seed_42_eta_10_B_32_45748f7543/checkpoints/best.pt
+!ablations/vae_mnist_emnist_target_geometry/models/target_geometry_target_only_seed_42_eta_1000_B_32_cb7e74907c/checkpoints/best.pt
