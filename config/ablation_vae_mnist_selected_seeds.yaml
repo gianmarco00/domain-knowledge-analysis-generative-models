@@ -4,7 +4,7 @@ selected_ablation:
   output_dir: ablations/vae_mnist_selected_seeds
   reference_seed: 42
   seeds: [17, 73]
-  parallel_models: 1
+  parallel_models: 6
   fid_seed: 123
   fid_batch_size: 512
   tasks:

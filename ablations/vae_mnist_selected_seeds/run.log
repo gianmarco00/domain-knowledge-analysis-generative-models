@@ -1,0 +1,104 @@
+24 new runs on seeds [17, 73]; reference seed 42.
+MNIST → rotated MNIST
+  benchmark: Vanilla LoRA (η=0) [08409eae5f]
+  3: Transformation fingerprint (η=100, M=20, s=0.75, trace off) [7798151e4d]
+  6: Target geometry, full (η=10000, B=128, dual LR=0.001) [c796fe2858]
+  7: Target geometry, target only (η=100, B=32, dual LR=0.01) [8634b3b4c3]
+  9: Target geometry, target only (η=100, B=32, dual LR=0.001) [7d720bb87b]
+MNIST → upper EMNIST
+  benchmark: Vanilla LoRA (η=0) [e4f4f2091f]
+  10: Target geometry, full (η=10, B=32, dual LR=0.1) [8e4775071d]
+  12: Target geometry, target only (η=1000, B=32, dual LR=0.001) [51a594cd3a]
+MNIST → EMNIST
+  benchmark: Vanilla LoRA (η=0) [7a8f6b6d57]
+  14: Transformation fingerprint (η=10, M=20, s=0.01, trace on) [8174623304]
+  16: Target geometry, full (η=10, B=32, dual LR=0.1) [45748f7543]
+  18: Target geometry, target only (η=1000, B=32, dual LR=0.001) [cb7e74907c]
+
+MNIST → rotated MNIST
+Training 10 models with 6 parallel process(es).
+Detailed output for each model is saved in its training.log.
+Models trained:   0%|          | 0/10 [00:00<?, ?it/s]Models trained:  10%|█         | 1/10 [24:19<3:38:56, 1459.57s/it]Models trained:  20%|██        | 2/10 [24:43<1:22:01, 615.19s/it] Models trained:  30%|███       | 3/10 [32:51<1:05:00, 557.21s/it]Models trained:  40%|████      | 4/10 [33:15<34:38, 346.40s/it]  Models trained:  50%|█████     | 5/10 [37:12<25:34, 306.98s/it]Models trained:  60%|██████    | 6/10 [37:14<13:33, 203.35s/it]Models trained:  70%|███████   | 7/10 [55:30<24:45, 495.12s/it]Models trained:  80%|████████  | 8/10 [55:50<11:27, 343.92s/it]Models trained:  90%|█████████ | 9/10 [1:00:56<05:31, 331.99s/it]Models trained: 100%|██████████| 10/10 [1:01:21<00:00, 237.19s/it]Models trained: 100%|██████████| 10/10 [1:01:23<00:00, 368.32s/it]
+Scoring 1/10: vanilla_seed_17_becb1e2a4d
+Using device: cuda
+Loading existing model.
+Scoring 2/10: vanilla_seed_73_e5b5fc5423
+Using device: cuda
+Loading existing model.
+Scoring 3/10: 3_seed_17_4f51541715
+Using device: cuda
+Loading existing model.
+Scoring 4/10: 3_seed_73_95d6f5e01f
+Using device: cuda
+Loading existing model.
+Scoring 5/10: 6_seed_17_b1d80a9fa5
+Using device: cuda
+Loading existing model.
+Scoring 6/10: 6_seed_73_beaeff309f
+Using device: cuda
+Loading existing model.
+Scoring 7/10: 7_seed_17_6f3e228da6
+Using device: cuda
+Loading existing model.
+Scoring 8/10: 7_seed_73_a5da42b7f4
+Using device: cuda
+Loading existing model.
+Scoring 9/10: 9_seed_17_61d3680362
+Using device: cuda
+Loading existing model.
+Scoring 10/10: 9_seed_73_fb6056610a
+Using device: cuda
+Loading existing model.
+
+MNIST → upper EMNIST
+Training 6 models with 6 parallel process(es).
+Detailed output for each model is saved in its training.log.
+Models trained:   0%|          | 0/6 [00:00<?, ?it/s]Models trained:  17%|█▋        | 1/6 [43:24<3:37:03, 2604.63s/it]Models trained:  33%|███▎      | 2/6 [43:32<1:11:47, 1076.93s/it]Models trained:  50%|█████     | 3/6 [1:05:58<59:59, 1199.83s/it]Models trained:  67%|██████▋   | 4/6 [1:06:04<24:17, 728.81s/it] Models trained:  83%|████████▎ | 5/6 [1:06:29<07:54, 474.93s/it]Models trained: 100%|██████████| 6/6 [1:06:43<00:00, 318.25s/it]Models trained: 100%|██████████| 6/6 [1:06:46<00:00, 667.71s/it]
+Scoring 1/6: vanilla_seed_17_886c8d94bb
+Using device: cuda
+Loading existing model.
+Scoring 2/6: vanilla_seed_73_4ea5419b39
+Using device: cuda
+Loading existing model.
+Scoring 3/6: 10_seed_17_8fb0cf2040
+Using device: cuda
+Loading existing model.
+Scoring 4/6: 10_seed_73_78e6b02804
+Using device: cuda
+Loading existing model.
+Scoring 5/6: 12_seed_17_7ff7ab941f
+Using device: cuda
+Loading existing model.
+Scoring 6/6: 12_seed_73_ddf6cdd6a8
+Using device: cuda
+Loading existing model.
+
+MNIST → EMNIST
+Training 8 models with 6 parallel process(es).
+Detailed output for each model is saved in its training.log.
+Models trained:   0%|          | 0/8 [00:00<?, ?it/s]Models trained:  12%|█▎        | 1/8 [20:13<2:21:36, 1213.84s/it]Models trained:  25%|██▌       | 2/8 [20:29<50:52, 508.83s/it]   Models trained:  38%|███▊      | 3/8 [29:03<42:36, 511.23s/it]Models trained:  50%|█████     | 4/8 [29:08<20:46, 311.54s/it]Models trained:  62%|██████▎   | 5/8 [30:59<11:57, 239.23s/it]Models trained:  75%|███████▌  | 6/8 [31:12<05:24, 162.29s/it]Models trained:  88%|████████▊ | 7/8 [48:28<07:27, 447.93s/it]Models trained: 100%|██████████| 8/8 [48:39<00:00, 308.66s/it]Models trained: 100%|██████████| 8/8 [48:41<00:00, 365.18s/it]
+Scoring 1/8: vanilla_seed_17_ab3338655f
+Using device: cuda
+Loading existing model.
+Scoring 2/8: vanilla_seed_73_e161eba6fc
+Using device: cuda
+Loading existing model.
+Scoring 3/8: 14_seed_17_0c50c45c49
+Using device: cuda
+Loading existing model.
+Scoring 4/8: 14_seed_73_455b9cfbd3
+Using device: cuda
+Loading existing model.
+Scoring 5/8: 16_seed_17_cb1b54ab24
+Using device: cuda
+Loading existing model.
+Scoring 6/8: 16_seed_73_ee5631f053
+Using device: cuda
+Loading existing model.
+Scoring 7/8: 18_seed_17_a3b6470eb6
+Using device: cuda
+Loading existing model.
+Scoring 8/8: 18_seed_73_94db50e73c
+Using device: cuda
+Loading existing model.
+Results saved in: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_selected_seeds/results

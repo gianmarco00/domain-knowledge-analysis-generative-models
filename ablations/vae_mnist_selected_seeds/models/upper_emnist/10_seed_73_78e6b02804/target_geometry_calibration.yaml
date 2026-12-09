@@ -1,0 +1,12 @@
+source_tolerance: 0.03701529670797754
+standard_error: 0.0006168388590386474
+batch_distortion_std: 0.006978735042009608
+min: 0.022991817444562912
+max: 0.05507046356797218
+calibration_batches: 128
+geometry_batch_size: 32
+sampler: independent uniform batches without replacement within each batch
+source_split_seed: 42
+calibration_seed: 17074
+source_checkpoint: runs/vae_mnist_lr_0.001_29_jul_1606_B_beta_1.7_LD_16/checkpoints/best.pt
+tolerance_rule: measured mean; no added slack or uncertainty inflation

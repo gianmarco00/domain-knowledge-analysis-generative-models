@@ -1,0 +1,44 @@
+Training: 14_seed_73_455b9cfbd3
+Using device: cuda
+horizontal_translation: intensity=0.0219748, RMS=0.00417025, per-anchor RMS min/median/max=0.00228895/0.00416234/0.00514409
+vertical_translation: intensity=0.0201411, RMS=0.00380716, per-anchor RMS min/median/max=0.00131192/0.00382153/0.00526839
+isotropic_scale: intensity=1.00347, RMS=0.00590918, per-anchor RMS min/median/max=0.0021814/0.00567596/0.00933386
+aspect_ratio_deformation: intensity=1.00248, RMS=0.00377505, per-anchor RMS min/median/max=0.00143785/0.00372032/0.00585305
+diagonal_shear: intensity=0.00360107, RMS=0.00370888, per-anchor RMS min/median/max=0.00107257/0.00373692/0.00465531
+vertical_shear: intensity=0.0045166, RMS=0.00347803, per-anchor RMS min/median/max=0.00034442/0.00318459/0.00569696
+stroke_thickness: intensity=0.0100098, RMS=0.00305587, per-anchor RMS min/median/max=0.00202077/0.00305843/0.00385632
+gaussian_blur: intensity=0.319697, RMS=0.00294518, per-anchor RMS min/median/max=0.00181247/0.00294619/0.00389569
+contrast: intensity=1.00577, RMS=0.00150108, per-anchor RMS min/median/max=0.000538759/0.00148956/0.00207374
+rotation: intensity=0.164795, RMS=0.00377439, per-anchor RMS min/median/max=0.0018299/0.00367978/0.00538978
+gamma_correction: intensity=1.0337, RMS=0.00290973, per-anchor RMS min/median/max=0.0014554/0.00293085/0.0037314
+binarization: intensity=0.0100098, RMS=0.000917309, per-anchor RMS min/median/max=0.000510919/0.000923902/0.00124555
+horizontal_wave: intensity=0.0281103, RMS=0.00399498, per-anchor RMS min/median/max=0.00161846/0.00394998/0.00533222
+vertical_wave: intensity=0.0299435, RMS=0.00368085, per-anchor RMS min/median/max=0.000500381/0.00365716/0.00554874
+perspective: intensity=0.00612095, RMS=0.00205083, per-anchor RMS min/median/max=0.000615429/0.0019523/0.00362113
+vertical_perspective: intensity=0.0057809, RMS=0.00201682, per-anchor RMS min/median/max=0.00029241/0.00184653/0.00414499
+swirl: intensity=0.000773512, RMS=0.00365328, per-anchor RMS min/median/max=0.00197095/0.00358764/0.00501851
+radial_bulge: intensity=0.00506592, RMS=0.00473182, per-anchor RMS min/median/max=0.00194897/0.00467225/0.00714595
+sharpen: intensity=0.0100098, RMS=0.000414179, per-anchor RMS min/median/max=0.000223286/0.000414433/0.000587227
+vignette: intensity=0.0100098, RMS=0.00119416, per-anchor RMS min/median/max=0.000566134/0.00112521/0.00191703
+
+TensorBoard logs:
+  Current run: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_selected_seeds/models/emnist/14_seed_73_455b9cfbd3
+  All runs:    /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_selected_seeds/models/emnist
+
+In a second Clara terminal, attach to the Docker container:
+  cd /media/m2/Gianmarco_workspace/Generative_models/domain-knowledge-analysis-generative-models
+  ./torch_docker_up.sh
+
+Inside the container, run TensorBoard:
+  tensorboard --logdir /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_selected_seeds/models/emnist --bind_all --port 6006
+
+From your Mac, open an SSH tunnel and keep it running:
+  ssh -N -L 16006:localhost:6006 horao@100.126.131.115
+
+Then open on your Mac:
+  http://localhost:16006
+
+If the browser says connection refused, recreate the Docker container once:
+  ./torch_docker_down.sh
+  ./torch_docker_up.sh
+
