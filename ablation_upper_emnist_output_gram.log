@@ -1,0 +1,232 @@
+Ablation contains 54 unique models.
+Training 54 models with 6 parallel process(es).
+Detailed output for each model is saved in its training.log.
+Models trained:   0%|          | 0/54 [00:00<?, ?it/s]Models trained:   2%|▏         | 1/54 [1:04:38<57:06:11, 3878.72s/it]Models trained:   4%|▎         | 2/54 [1:12:05<26:52:08, 1860.17s/it]Models trained:   6%|▌         | 3/54 [1:12:18<14:23:54, 1016.37s/it]Models trained:   7%|▋         | 4/54 [1:12:21<8:33:50, 616.61s/it]  Models trained:   9%|▉         | 5/54 [1:12:22<5:22:13, 394.57s/it]Models trained:  11%|█         | 6/54 [1:12:23<3:28:31, 260.65s/it]Models trained:  13%|█▎        | 7/54 [2:23:09<20:24:53, 1563.70s/it]Models trained:  15%|█▍        | 8/54 [2:30:34<15:25:47, 1207.55s/it]Models trained:  17%|█▋        | 9/54 [2:30:35<10:22:38, 830.20s/it] Models trained:  19%|█▊        | 10/54 [2:30:57<7:05:50, 580.70s/it]Models trained:  20%|██        | 11/54 [2:30:57<4:48:54, 403.12s/it]Models trained:  22%|██▏       | 12/54 [2:31:17<3:20:25, 286.31s/it]Models trained:  24%|██▍       | 13/54 [3:42:22<16:59:19, 1491.69s/it]Models trained:  26%|██▌       | 14/54 [3:49:24<12:59:08, 1168.70s/it]Models trained:  28%|██▊       | 15/54 [3:49:36<8:53:04, 820.12s/it]  Models trained:  30%|██▉       | 16/54 [3:49:46<6:04:54, 576.17s/it]Models trained:  31%|███▏      | 17/54 [3:50:09<4:12:37, 409.65s/it]Models trained:  33%|███▎      | 18/54 [3:50:31<2:55:54, 293.19s/it]Models trained:  35%|███▌      | 19/54 [5:01:27<14:25:22, 1483.51s/it]Models trained:  37%|███▋      | 20/54 [5:08:05<10:55:58, 1157.59s/it]Models trained:  39%|███▉      | 21/54 [5:08:28<7:29:22, 817.06s/it]  Models trained:  41%|████      | 22/54 [5:08:29<5:05:03, 571.98s/it]Models trained:  43%|████▎     | 23/54 [5:09:14<3:33:51, 413.93s/it]Models trained:  44%|████▍     | 24/54 [5:09:30<2:27:14, 294.48s/it]Models trained:  46%|████▋     | 25/54 [6:20:25<11:56:43, 1482.89s/it]Models trained:  48%|████▊     | 26/54 [6:26:39<8:56:47, 1150.25s/it] Models trained:  50%|█████     | 27/54 [6:27:02<6:05:21, 811.91s/it] Models trained:  52%|█████▏    | 28/54 [6:27:09<4:07:15, 570.58s/it]Models trained:  54%|█████▎    | 29/54 [6:27:54<2:51:58, 412.73s/it]Models trained:  56%|█████▌    | 30/54 [6:28:16<1:58:16, 295.67s/it]Models trained:  57%|█████▋    | 31/54 [7:36:03<9:07:03, 1427.09s/it]Models trained:  59%|█████▉    | 32/54 [7:40:23<6:34:51, 1076.87s/it]Models trained:  61%|██████    | 33/54 [7:42:03<4:34:19, 783.79s/it] Models trained:  63%|██████▎   | 34/54 [7:42:19<3:04:32, 553.62s/it]Models trained:  65%|██████▍   | 35/54 [7:42:53<2:05:52, 397.48s/it]Models trained:  67%|██████▋   | 36/54 [7:43:31<1:26:53, 289.65s/it]Models trained:  69%|██████▊   | 37/54 [8:53:56<6:56:35, 1470.31s/it]Models trained:  70%|███████   | 38/54 [8:58:35<4:56:45, 1112.85s/it]Models trained:  72%|███████▏  | 39/54 [9:00:08<3:21:43, 806.92s/it] Models trained:  74%|███████▍  | 40/54 [9:00:08<2:11:48, 564.91s/it]Models trained:  76%|███████▌  | 41/54 [9:01:15<1:30:02, 415.55s/it]Models trained:  78%|███████▊  | 42/54 [9:01:38<59:32, 297.69s/it]  Models trained:  80%|███████▉  | 43/54 [10:12:46<4:32:57, 1488.86s/it]Models trained:  81%|████████▏ | 44/54 [10:17:03<3:06:34, 1119.43s/it]Models trained:  83%|████████▎ | 45/54 [10:18:34<2:01:38, 810.95s/it] Models trained:  85%|████████▌ | 46/54 [10:18:36<1:15:45, 568.24s/it]Models trained:  87%|████████▋ | 47/54 [10:19:40<48:38, 417.00s/it]  Models trained:  89%|████████▉ | 48/54 [10:20:03<29:51, 298.65s/it]Models trained:  91%|█████████ | 49/54 [11:31:35<2:04:43, 1496.77s/it]Models trained:  93%|█████████▎| 50/54 [11:35:01<1:13:58, 1109.55s/it]Models trained:  94%|█████████▍| 51/54 [11:36:33<40:12, 804.12s/it]   Models trained:  96%|█████████▋| 52/54 [11:36:33<18:46, 563.03s/it]Models trained:  98%|█████████▊| 53/54 [11:37:26<06:49, 409.89s/it]Models trained: 100%|██████████| 54/54 [11:37:43<00:00, 292.20s/it]Models trained: 100%|██████████| 54/54 [11:37:46<00:00, 775.30s/it]
+
+Model 1/54: output_gram_seed_42_eta_0_M_0_s_0_e4f4f2091f
+Using device: cuda
+Loading existing model.
+
+Model 2/54: output_gram_seed_42_eta_10_M_5_s_0.01_7d0fdd3f3e
+Using device: cuda
+Loading existing model.
+
+Model 3/54: output_gram_seed_42_eta_10_M_5_s_0.5_af2006f1f6
+Using device: cuda
+Loading existing model.
+
+Model 4/54: output_gram_seed_42_eta_10_M_5_s_0.75_a705a9a4e1
+Using device: cuda
+Loading existing model.
+
+Model 5/54: output_gram_seed_42_eta_10_M_20_s_0.01_ae6bd5ad74
+Using device: cuda
+Loading existing model.
+
+Model 6/54: output_gram_seed_42_eta_10_M_20_s_0.5_abe5aa8452
+Using device: cuda
+Loading existing model.
+
+Model 7/54: output_gram_seed_42_eta_10_M_20_s_0.75_7f5c5c9d62
+Using device: cuda
+Loading existing model.
+
+Model 8/54: output_gram_seed_42_eta_100_M_5_s_0.01_3c6b856652
+Using device: cuda
+Loading existing model.
+
+Model 9/54: output_gram_seed_42_eta_100_M_5_s_0.5_0d4b0afe0b
+Using device: cuda
+Loading existing model.
+
+Model 10/54: output_gram_seed_42_eta_100_M_5_s_0.75_14fe43cac1
+Using device: cuda
+Loading existing model.
+
+Model 11/54: output_gram_seed_42_eta_100_M_20_s_0.01_b1c15f422a
+Using device: cuda
+Loading existing model.
+
+Model 12/54: output_gram_seed_42_eta_100_M_20_s_0.5_5e4a0b8cf3
+Using device: cuda
+Loading existing model.
+
+Model 13/54: output_gram_seed_42_eta_100_M_20_s_0.75_47800fff81
+Using device: cuda
+Loading existing model.
+
+Model 14/54: output_gram_seed_42_eta_1000_M_5_s_0.01_5ca0f40cbb
+Using device: cuda
+Loading existing model.
+
+Model 15/54: output_gram_seed_42_eta_1000_M_5_s_0.5_5b4c956aaa
+Using device: cuda
+Loading existing model.
+
+Model 16/54: output_gram_seed_42_eta_1000_M_5_s_0.75_eb4fae758f
+Using device: cuda
+Loading existing model.
+
+Model 17/54: output_gram_seed_42_eta_1000_M_20_s_0.01_8fcd7d594f
+Using device: cuda
+Loading existing model.
+
+Model 18/54: output_gram_seed_42_eta_1000_M_20_s_0.5_0c029a8990
+Using device: cuda
+Loading existing model.
+
+Model 19/54: output_gram_seed_42_eta_1000_M_20_s_0.75_708df15f97
+Using device: cuda
+Loading existing model.
+
+Model 20/54: output_gram_seed_42_eta_10000_M_5_s_0.01_975b79bb58
+Using device: cuda
+Loading existing model.
+
+Model 21/54: output_gram_seed_42_eta_10000_M_5_s_0.5_a8ec56bdb8
+Using device: cuda
+Loading existing model.
+
+Model 22/54: output_gram_seed_42_eta_10000_M_5_s_0.75_04986b8293
+Using device: cuda
+Loading existing model.
+
+Model 23/54: output_gram_seed_42_eta_10000_M_20_s_0.01_c5386ac5e8
+Using device: cuda
+Loading existing model.
+
+Model 24/54: output_gram_seed_42_eta_10000_M_20_s_0.5_a78a2b1641
+Using device: cuda
+Loading existing model.
+
+Model 25/54: output_gram_seed_42_eta_10000_M_20_s_0.75_aef501426e
+Using device: cuda
+Loading existing model.
+
+Model 26/54: output_gram_seed_42_eta_100000_M_5_s_0.01_812a3faa99
+Using device: cuda
+Loading existing model.
+
+Model 27/54: output_gram_seed_42_eta_100000_M_5_s_0.5_b2e77dc0ce
+Using device: cuda
+Loading existing model.
+
+Model 28/54: output_gram_seed_42_eta_100000_M_5_s_0.75_ea6c7c458d
+Using device: cuda
+Loading existing model.
+
+Model 29/54: output_gram_seed_42_eta_100000_M_20_s_0.01_332d301e59
+Using device: cuda
+Loading existing model.
+
+Model 30/54: output_gram_seed_42_eta_100000_M_20_s_0.5_7ed4cb97a8
+Using device: cuda
+Loading existing model.
+
+Model 31/54: output_gram_seed_42_eta_100000_M_20_s_0.75_365a5c30a5
+Using device: cuda
+Loading existing model.
+
+Model 32/54: source_loss_seed_42_eta_1_M_0_s_0_e541d9be0a
+Using device: cuda
+Loading existing model.
+
+Model 33/54: output_gram_seed_42_eta_1_M_5_s_0.75_02ab622980
+Using device: cuda
+Loading existing model.
+
+Model 34/54: output_gram_seed_42_eta_1_M_7_s_0.75_11e10f30ba
+Using device: cuda
+Loading existing model.
+
+Model 35/54: output_gram_seed_42_eta_1_M_10_s_0.75_01d068cfd2
+Using device: cuda
+Loading existing model.
+
+Model 36/54: output_gram_seed_42_eta_1_M_15_s_0.75_98591a2dde
+Using device: cuda
+Loading existing model.
+
+Model 37/54: output_gram_seed_42_eta_5_M_5_s_0.75_8fdb7eaf57
+Using device: cuda
+Loading existing model.
+
+Model 38/54: output_gram_seed_42_eta_5_M_7_s_0.75_76226f051d
+Using device: cuda
+Loading existing model.
+
+Model 39/54: output_gram_seed_42_eta_5_M_10_s_0.75_a1015fb7b7
+Using device: cuda
+Loading existing model.
+
+Model 40/54: output_gram_seed_42_eta_5_M_15_s_0.75_53e143a0d6
+Using device: cuda
+Loading existing model.
+
+Model 41/54: output_gram_seed_42_eta_10_M_7_s_0.75_5f4c1941de
+Using device: cuda
+Loading existing model.
+
+Model 42/54: output_gram_seed_42_eta_10_M_10_s_0.75_70e6e4b8a6
+Using device: cuda
+Loading existing model.
+
+Model 43/54: output_gram_seed_42_eta_10_M_15_s_0.75_ff2e9dfbdb
+Using device: cuda
+Loading existing model.
+
+Model 44/54: output_gram_seed_42_eta_20_M_5_s_0.75_b4f1c60a49
+Using device: cuda
+Loading existing model.
+
+Model 45/54: output_gram_seed_42_eta_20_M_7_s_0.75_b37703968c
+Using device: cuda
+Loading existing model.
+
+Model 46/54: output_gram_seed_42_eta_20_M_10_s_0.75_918d8c261a
+Using device: cuda
+Loading existing model.
+
+Model 47/54: output_gram_seed_42_eta_20_M_15_s_0.75_b748d98f8d
+Using device: cuda
+Loading existing model.
+
+Model 48/54: output_gram_seed_42_eta_50_M_5_s_0.75_922f2dff26
+Using device: cuda
+Loading existing model.
+
+Model 49/54: output_gram_seed_42_eta_50_M_7_s_0.75_768dc5a01c
+Using device: cuda
+Loading existing model.
+
+Model 50/54: output_gram_seed_42_eta_50_M_10_s_0.75_698d9dff8c
+Using device: cuda
+Loading existing model.
+
+Model 51/54: output_gram_seed_42_eta_50_M_15_s_0.75_7d05e42c0c
+Using device: cuda
+Loading existing model.
+
+Model 52/54: output_gram_seed_42_eta_100_M_7_s_0.75_9750140be3
+Using device: cuda
+Loading existing model.
+
+Model 53/54: output_gram_seed_42_eta_100_M_10_s_0.75_94191bf1a9
+Using device: cuda
+Loading existing model.
+
+Model 54/54: output_gram_seed_42_eta_100_M_15_s_0.75_05bb34453c
+Using device: cuda
+Loading existing model.
+Using device: cuda
+Loading existing model.
+Using device: cuda
+Loading existing model.
+Using device: cuda
+Loading existing model.
+
+Best regularized models:
+best_target_gain: eta=50, M=7, s=0.75
+best_source_degradation: eta=100000, M=20, s=0.01
+best_overall: eta=100000, M=20, s=0.75
+Results saved in: /home/horaothor/gianmarco/domain-knowledge-analysis-generative-models/ablations/vae_mnist_upper_emnist_output_gram
