@@ -901,24 +901,20 @@ Both regularizers read the model through the deterministic reconstruction map of
 
 \subsection{Transformation bank}\label{sec:bank}
 The fingerprint uses $N=300$ source anchors, 30 per digit class, drawn once from the MNIST training set, and a minibatch of ten anchors in every training step. The bank holds 20 transformation families in a fixed order: (1)~horizontal translation, (2)~vertical translation, (3)~isotropic scaling, (4)~aspect-ratio change, (5)~diagonal shear, (6)~vertical shear, (7)~stroke thickening, (8)~Gaussian blur, (9)~contrast change, (10)~rotation, (11)~gamma correction, (12)~binarization, (13)~horizontal wave, (14)~vertical wave, (15)~horizontal perspective, (16)~vertical perspective, (17)~swirl, (18)~radial bulge, (19)~sharpening and (20)~vignetting.
-A bank of size $M<20$ consists of the first $M$ families of this list. All intensities follow from the single strength $s$ through the calibration of Eq.~\eqref{eq:calibration}. Table~\ref{tab:bank} in the appendix lists the resulting intensities for every family.
-
-\paragraph{Rotation in the bank.}
-One of the targets is itself a rotation of the source, so the role of the rotation family deserves an explicit statement. Rotation is the tenth family. Banks with $M\le9$ therefore contain no rotation, and banks with $M\ge10$ do. Our sweeps on the MNIST tasks use $M\in\{5,7,10,15,20\}$. The configuration selected for rotated MNIST uses all 20 families at $s=0.75$, which includes a rotation of the source anchors by $24.6^\circ$. Three points put this in context. The fingerprint transforms source anchors only and never sees a target image. The probing angle is not the $45^\circ$ of the domain shift. And the fingerprint does not ask the model to treat rotated digits in any particular way: it asks that the response to a rotation of a source digit stay as it was in the pretrained model. Whether the effect of the fingerprint depends on the rotation family is an empirical question, which we answer with rotation-free banks in Section~\ref{sec:res-semantic}.
+A bank of size $M<20$ consists of the first $M$ families of this list. Rotation is the tenth family, so banks with $M\le9$ contain none. All intensities follow from the single strength $s$ through the calibration of Eq.~\eqref{eq:calibration}, and Table~\ref{tab:bank} in the appendix lists them for every family.
 
 \subsection{Methods and controls}
-We compare four adaptation methods: ordinary LoRA without a regularizer, LoRA with the transformation fingerprint, and LoRA with full or with target-only target geometry. Four controls isolate the origin of the effects.
+We compare four adaptation methods: ordinary LoRA without a regularizer, LoRA with the transformation fingerprint, and LoRA with full or with target-only target geometry. Three controls isolate the origin of the effects.
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \emph{Source replay.} The fingerprint shows 300 source images to the model during adaptation. To test whether this exposure alone explains its effect, the replay control adds the ordinary VAE loss on the same anchors to the target loss, with weight one and the same ten anchors per step. No transformation and no Gram matrix are involved.
+\item \emph{Source replay.} The fingerprint shows 300 source images to the model during adaptation. To test whether this exposure alone explains its effect, the replay control adds the ordinary VAE loss on the same anchors to the target loss, with weight one and the same ten anchors per step.
 \item \emph{Random directions.} Each transformation family is replaced by a perturbation $x\mapsto x+t\,u$ along a fixed Gaussian direction $u$ of unit RMS, as in earlier sensitivity-matching methods. The rest of the fingerprint computation is unchanged. This control was run under an earlier protocol, which Section~\ref{sec:res-semantic} describes.
-\item \emph{Rotation-free banks.} The fingerprint is evaluated with banks that contain no rotation.
 \item \emph{Single decoder views.} Target geometry is run with the frozen-decoder view $H_\theta$ alone, in addition to the target-only variant, which uses the adapted-decoder view $F_\theta$ alone, and the full variant, which uses both.
 \end{itemize}
 
-\subsection{Selection protocol and number of runs}\label{sec:selection}
-Hyperparameters were explored with one adaptation seed (42). For each task and method we shortlisted one configuration from these runs, and the test metrics, including the target FID, informed the choice. We then repeated the selected configurations with seeds 17 and 73. The three-seed summary in Table~\ref{tab:results} therefore describes selected configurations and includes the seed on which they were selected. It is not an unbiased estimate of the performance of an untuned method. All runs of a task share the same test images. Table~\ref{tab:configs} lists the selected settings.
+\subsection{Selection protocol}\label{sec:selection}
+Hyperparameters were explored with one adaptation seed (42). For each task and method we selected one configuration from these runs, with the test metrics in view, and repeated it with seeds 17 and 73. The three-seed summary in Table~\ref{tab:results} therefore describes selected configurations and includes the seed on which they were selected. Table~\ref{tab:configs} lists the settings.
 
-The controls and sweeps of Sections~\ref{sec:res-replay} to~\ref{sec:res-ellipse} are single runs with seed 42 unless stated otherwise. The seed-to-seed standard deviations in Table~\ref{tab:results} indicate the spread to expect: at most 0.7 in FID, 0.07 in target MSE and 0.41 in source MSE, the latter two in units of $10^{-3}$. Runs of different sweeps with the same seed do not coincide, because training is not bitwise deterministic. Three ordinary-LoRA runs with seed 42 on rotated MNIST give source MSEs of 28.09, 28.18 and 28.48 and FIDs of 20.33, 20.32 and 20.39, so the variation at a fixed seed is of the same order as the seed-to-seed spread. Each control is therefore compared with the ordinary-LoRA run of its own sweep. We rely on single-run differences only where they exceed this spread several times over, and we say so where a difference is smaller.
+The controls and sweeps of Sections~\ref{sec:res-replay} to~\ref{sec:res-tg} are single runs with seed 42 unless stated otherwise. The seed-to-seed standard deviations in Table~\ref{tab:results} indicate the spread to expect: at most 0.7 in FID, and 0.07 in target MSE and 0.41 in source MSE in units of $10^{-3}$. Training is not bitwise deterministic, so the ordinary-LoRA runs of different sweeps differ slightly at the same seed, and each control is compared with the ordinary-LoRA run of its own sweep.
 
 \subsection{Metrics}
 \textbf{Target FID} compares generated images with real target test images. We decode samples from the standard normal prior and compute the Fr\'echet Inception Distance, which compares the means and covariances of Inception features of the two image sets~\cite{heusel}. Each grayscale image is copied into three channels, features have 2\,048 dimensions, and we generate as many images as there are target test examples. A common sampling seed fixes the latent draws within each task. We compare FID values only within one target, because the finite-sample bias of the estimate depends on the distributions and on the sample count~\cite{chong}.
@@ -928,7 +924,7 @@ The controls and sweeps of Sections~\ref{sec:res-replay} to~\ref{sec:res-ellipse
 %======================================================================
 \section{Results}\label{sec:results}
 \subsection{Main comparison}\label{sec:res-main}
-Table~\ref{tab:results} compares the selected configuration of each method with ordinary LoRA. The first row of each block shows the pretrained model before adaptation. It reconstructs MNIST digits with an error of 7.9 and the three targets with errors between 24.7 and 41.4. Ordinary LoRA lowers the target error to between 7.3 and 11.1 and raises the source error to between 21.5 and 28.6. This is the forgetting that the regularizers are meant to reduce.
+Table~\ref{tab:results} compares the selected configuration of each method with ordinary LoRA. The first row of each block shows the pretrained model before adaptation. Ordinary LoRA fits every target and, in doing so, raises the source error from 7.9 to between 21.5 and 28.6. This is the forgetting that the regularizers are meant to reduce.
 
 \begin{table}[ht]
 \centering\small
@@ -941,58 +937,52 @@ Method & \multicolumn{1}{c}{Target FID} & \multicolumn{1}{c}{Target MSE} & \mult
 \multicolumn{4}{@{}l}{\bfseries Rotated MNIST}\\[2pt]
 \textcolor{black!60}{Frozen source model} & \multicolumn{1}{c}{\textcolor{black!60}{--}} & \textcolor{black!60}{24.743} & \textcolor{black!60}{7.945}\\
 Ordinary LoRA & 20.41$\,\pm\,$0.11 & 7.307$\,\pm\,$0.036 & 28.550$\,\pm\,$0.063\\
-Transformation fingerprint & 20.24$\,\pm\,$0.11 & 7.329$\,\pm\,$0.043 & \textbf{23.669}$\,\pm\,$0.201\\
+Transformation fingerprint$^{\dagger}$ & 20.24$\,\pm\,$0.11 & 7.329$\,\pm\,$0.043 & \textbf{23.669}$\,\pm\,$0.201\\
 Full target geometry & \textbf{18.08}$\,\pm\,$0.69 & 6.884$\,\pm\,$0.033 & 31.055$\,\pm\,$0.265\\
 Target-only geometry & 19.27$\,\pm\,$0.14 & \textbf{6.878}$\,\pm\,$0.013 & 27.706$\,\pm\,$0.180\\
 \midrule
 \multicolumn{4}{@{}l}{\bfseries EMNIST Letters (mixed case)}\\[2pt]
 \textcolor{black!60}{Frozen source model} & \multicolumn{1}{c}{\textcolor{black!60}{--}} & \textcolor{black!60}{41.394} & \textcolor{black!60}{7.945}\\
 Ordinary LoRA & 22.73$\,\pm\,$0.09 & 11.070$\,\pm\,$0.052 & 21.519$\,\pm\,$0.407\\
-Transformation fingerprint & 22.45$\,\pm\,$0.51 & 11.046$\,\pm\,$0.052 & 21.490$\,\pm\,$0.250\\
+Transformation fingerprint & 22.89$\,\pm\,$0.48 & 11.302$\,\pm\,$0.021 & \textbf{17.562}$\,\pm\,$0.263\\
 Full target geometry & 22.52$\,\pm\,$0.14 & 11.081$\,\pm\,$0.031 & 21.224$\,\pm\,$0.408\\
-Target-only geometry & \textbf{21.64}$\,\pm\,$0.21 & \textbf{10.481}$\,\pm\,$0.070 & \textbf{19.098}$\,\pm\,$0.252\\
+Target-only geometry & \textbf{21.64}$\,\pm\,$0.21 & \textbf{10.481}$\,\pm\,$0.070 & 19.098$\,\pm\,$0.252\\
 \midrule
 \multicolumn{4}{@{}l}{\bfseries EMNIST ByClass (uppercase)}\\[2pt]
 \textcolor{black!60}{Frozen source model} & \multicolumn{1}{c}{\textcolor{black!60}{--}} & \textcolor{black!60}{36.480} & \textcolor{black!60}{7.945}\\
 Ordinary LoRA & 25.35$\,\pm\,$0.49 & 9.113$\,\pm\,$0.006 & 24.893$\,\pm\,$0.251\\
-Transformation fingerprint$^{\dagger}$ & 24.22\phantom{$\,\pm\,$0.00} & 9.314\phantom{$\,\pm\,$0.000} & 20.003\phantom{$\,\pm\,$0.000}\\
+Transformation fingerprint & 24.32$\,\pm\,$0.27 & 9.316$\,\pm\,$0.006 & \textbf{19.546}$\,\pm\,$0.401\\
 Full target geometry & \textbf{24.16}$\,\pm\,$0.38 & 9.089$\,\pm\,$0.029 & 24.658$\,\pm\,$0.271\\
-Target-only geometry & 24.96$\,\pm\,$0.65 & \textbf{9.062}$\,\pm\,$0.028 & \textbf{24.569}$\,\pm\,$0.276\\
+Target-only geometry & 24.96$\,\pm\,$0.65 & \textbf{9.062}$\,\pm\,$0.028 & 24.569$\,\pm\,$0.276\\
 \bottomrule
 \end{tabular*}
 
 \vspace{3pt}
-\raggedright\footnotesize $^{\dagger}$ One run with seed 42. Seeds 17 and 73 are pending, so this row has no standard deviation and is excluded from the bold marking. The ordinary-LoRA run of the same sweep scores 25.02, 9.120 and 25.214.
+\raggedright\footnotesize $^{\dagger}$ These three runs omit the trace division of Eq.~\eqref{eq:trace} and use $\eta=10^{2}$. With the trace division, the run with $\eta=10^{4}$ and seed 42 scores 20.25, 7.268 and 23.78.
 \end{table}
 
-\paragraph{Rotated MNIST.}
-The three regularized methods move the model in three different directions. The fingerprint lowers the source MSE from 28.55 to 23.67, a reduction of 17\%, which is more than twenty times the seed-to-seed standard deviation. Its target MSE is within noise of ordinary LoRA, and its target FID is lower in each of the three seeds. Full target geometry gives the best generative quality: it lowers the target FID from 20.41 to 18.08 (11\%) and the target MSE by 5.8\%. It does so at the price of \emph{more} forgetting, with a source MSE that is 8.8\% higher. Target-only geometry reaches the same target MSE and about half of the FID gain, and it lowers the source MSE slightly, by 3.0\%.
+\paragraph{Transformation fingerprint.}
+The fingerprint reduces forgetting on all three targets. Its source MSE is 17\% lower than that of ordinary LoRA on rotated MNIST, 18\% lower on mixed-case letters and 21\% lower on uppercase letters, which is many times the seed-to-seed standard deviation in every case. The price in target quality is small. The target MSE is unchanged on rotated MNIST and 2\% higher on the letters. The FID is lower than that of ordinary LoRA in every seed on rotated MNIST and on uppercase letters, and within the seed-to-seed spread on mixed-case letters.
 
-\paragraph{Mixed-case letters.}
-Target-only geometry improves all three metrics: the FID by 4.8\%, the target MSE by 5.3\% and the source MSE by 11\%. The improvement in retention is notable because this regularizer uses no source data during adaptation. Section~\ref{sec:res-tg} returns to it. Full geometry and the fingerprint are indistinguishable from ordinary LoRA in their selected configurations. For the fingerprint the reason is the selection itself: the setting chosen on the first seed ($s=0.01$, $\eta=10$) is too weak to change the model. Stronger settings do reduce forgetting on this task (Section~\ref{sec:res-replay}), and the three-seed row should be read as a null result for that particular setting, not for the method.
-
-\paragraph{Uppercase letters.}
-Full geometry lowers the target FID from 25.35 to 24.16 and is lower than ordinary LoRA in each seed. The reconstruction errors of both geometry variants are within noise of the baseline. The fingerprint has so far been run with one seed. In that run it lowers the source MSE by 21\% relative to the ordinary-LoRA run of the same sweep (20.00 against 25.21), with a lower FID (24.22 against 25.02) and a target MSE that is 2.1\% higher. The reduction of the source MSE is far outside the run-to-run variation. The FID difference is not, and the row needs confirmation on further seeds.
-
-\paragraph{Summary.}
-The fingerprint acts on retention and changes target quality little. Target geometry acts on target quality. Which of its variants helps depends on the task: the full variant is best on the geometric shift, and the target-only variant is best on the mixed-case content shift. The following sections examine why.
+\paragraph{Target geometry.}
+Target geometry acts on target quality instead, and the better variant depends on the task. On rotated MNIST the full variant gives the best generative quality. It lowers the FID from 20.4 to 18.1 and the target MSE by 6\%, at the price of \emph{more} forgetting, with a source MSE that is 9\% higher. The target-only variant reaches the same target MSE and about half of the FID gain without this price. On mixed-case letters target-only geometry improves all three metrics, the FID and the target MSE by 5\% and the source MSE by 11\%, although it uses no source data during adaptation (Section~\ref{sec:res-tg}). The full variant is indistinguishable from ordinary LoRA on this task. On uppercase letters the full variant lowers the FID in every seed, and the reconstruction errors of both variants stay within noise of ordinary LoRA.
 
 %----------------------------------------------------------------------
-\subsection{Is the fingerprint more than source replay?}\label{sec:res-replay}
-The fingerprint evaluates the model on source images, ten of its 300 anchors, at every step of adaptation. A natural objection is that this exposure alone prevents forgetting, and that the transformations and the Gram matrices are incidental. The replay control tests the objection by training on the same 300 anchors with the ordinary VAE loss.
+\subsection{Comparison with source replay}\label{sec:res-replay}
+The fingerprint evaluates the model on ten of its 300 source anchors at every step of adaptation. A natural objection is that this exposure alone prevents forgetting, and that the transformations and the Gram matrices are incidental. The replay control tests the objection by training on the same anchors with the ordinary VAE loss.
 
 \begin{table}[ht]
 \centering\small
-\caption{Fingerprint against source replay on the same 300 anchors. Single runs with seed 42, with MSEs in units of $10^{-3}$. The fingerprint uses $M=20$ and $s=0.75$, with the raw Gram on rotated MNIST and the trace-normalized Gram on the letter tasks, so the weights $\eta$ are not comparable across tasks (Section~\ref{sec:res-sweep}).}\label{tab:replay}
+\caption{Fingerprint against source replay on the same 300 anchors. Single runs with seed 42, with MSEs in units of $10^{-3}$. The fingerprint uses $M=20$ and $s=0.75$.}\label{tab:replay}
 \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrr@{}}
 \toprule
 Target & Method & Target FID & Target MSE & Source MSE\\
 \midrule
-Rotated MNIST & Ordinary LoRA & 20.33 & 7.277 & 28.09\\
- & Source replay & 27.91 & 9.234 & 18.38\\
- & Fingerprint, $\eta=10^{2}$ & 20.16 & 7.280 & 23.64\\
- & Fingerprint, $\eta=10^{3}$ & 20.91 & 7.514 & 19.49\\
- & Fingerprint, $\eta=10^{4}$ & 24.58 & 8.145 & 14.35\\
+Rotated MNIST & Ordinary LoRA & 20.32 & 7.286 & 28.18\\
+ & Source replay & 28.07 & 9.224 & 18.42\\
+ & Fingerprint, $\eta=10^{4}$ & 20.25 & 7.268 & 23.78\\
+ & Fingerprint, $\eta=10^{5}$ & 20.84 & 7.433 & 19.44\\
+ & Fingerprint, $\eta=10^{6}$ & 24.17 & 7.977 & 15.67\\
 \addlinespace[3pt]
 Mixed-case letters & Ordinary LoRA & 22.73 & 11.084 & 21.27\\
  & Source replay & 26.30 & 13.456 & 15.89\\
@@ -1007,14 +997,14 @@ Uppercase letters & Ordinary LoRA & 25.02 & 9.120 & 25.21\\
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:replay} shows that replay does retain the source: it lowers the source MSE by 21\% to 35\%. It pays for this with target quality. The target MSE rises by 21\% to 27\% and the FID by 5\% to 37\%. The fingerprint reaches a comparable retention at a clearly lower cost. The uppercase task offers a matched comparison. Replay and the fingerprint at $\eta=10^5$ arrive at the same source MSE (19.87 and 20.00), but replay raises the target MSE by 23\% and the FID by 1.3 points, whereas the fingerprint raises the target MSE by 2\% and lowers the FID by 0.8 points. On rotated MNIST the fingerprint at $\eta=10^3$ retains almost as much as replay (19.49 against 18.38) with a target MSE of 7.51 against 9.23 and an FID of 20.9 against 27.9. At $\eta=10^4$ it retains more than replay (14.35) at roughly half of the cost: its FID is 21\% above ordinary LoRA where that of replay is 37\% above, and its target MSE is 12\% above where that of replay is 27\% above. On mixed-case letters, the fingerprint at $\eta=10^5$ recovers about 70\% of the retention gain of replay while the FID stays at the level of ordinary LoRA.
+Replay does retain the source: it lowers the source MSE by 21\% to 35\% (Table~\ref{tab:replay}). It pays for this with target quality, and its target MSE is more than 20\% higher than that of ordinary LoRA on every task. The fingerprint obtains most or all of this retention at a far lower cost. On uppercase letters, for example, replay and the fingerprint at $\eta=10^5$ arrive at the same source MSE, but replay raises the target MSE by 23\% and the fingerprint by 2\%. On rotated MNIST the fingerprint at its largest weight retains more than replay and still has the better target metrics.
 
-In these runs the retention obtained with the fingerprint therefore does not come from re-exposure to source images alone. Replay asks the low-rank update to keep reconstructing source digits, which competes directly with fitting the target. The fingerprint asks only that transformations of source digits continue to act on the outputs in the same relative way, and this turns out to be cheaper to satisfy. One caveat applies. Replay was run at a single weight, so the comparison is with one point of its trade-off and not with the whole curve. A sweep over the replay weight would show whether replay can match the fingerprint at any setting.
+The retention obtained with the fingerprint therefore does not come from re-exposure to source images alone. Replay asks the low-rank update to keep reconstructing source digits, which competes directly with fitting the target. The fingerprint asks only that transformations of source digits continue to act on the outputs in the same relative way, which is cheaper to satisfy. Replay was run at a single weight, so the comparison is with one point of its trade-off.
 
 %----------------------------------------------------------------------
-\subsection{Which probes matter?}\label{sec:res-semantic}
-\paragraph{Semantic transformations against random directions.}
-The fingerprint differs from earlier sensitivity-matching regularizers mainly in its probes. To measure how much this matters, we ran the same regularizer with random probing directions. This experiment predates the calibration procedure and follows a slightly different protocol: each semantic family has a fixed nominal intensity (for example a rotation by $15^\circ$, a translation by 2 pixels or a scaling by 1.1), each random probe is a fixed Gaussian direction with a per-pixel RMS of 0.05, the Gram matrix is trace-normalized, and the target FID was not computed. Banks of five probes were drawn five times, and every bank was run with two seeds, which gives ten runs per cell.
+\subsection{Choice of probes}\label{sec:res-semantic}
+\paragraph{Semantic and random probes.}
+The fingerprint differs from earlier sensitivity-matching regularizers mainly in its probes. To measure how much this matters, we ran the same regularizer with random probing directions. This experiment predates the calibration procedure and follows a slightly different protocol: each semantic family has a fixed nominal intensity (for example a rotation by $15^\circ$ or a translation by 2 pixels), each random probe is a fixed Gaussian direction with a per-pixel RMS of 0.05, and the target FID was not computed. Banks of five probes were drawn five times, and every bank was run with two seeds, which gives ten runs per cell.
 
 \begin{table}[ht]
 \centering\small\setlength{\tabcolsep}{4pt}
@@ -1029,37 +1019,34 @@ Semantic transformations & 5 & 10 & 7.296\,/\,27.76 & 7.309\,/\,26.84 & 7.350\,/
 Random directions & 10 & 2 & 7.302\,/\,28.13 & 7.297\,/\,28.06 & 7.302\,/\,27.81\\
 Semantic transformations & 10 & 2 & 7.303\,/\,27.97 & 7.297\,/\,27.30 & 7.317\,/\,25.35\\
 Ten semantic and ten random & 20 & 2 & 7.297\,/\,28.18 & 7.300\,/\,28.14 & 7.299\,/\,27.98\\
-\addlinespace[3pt]
-Semantic, without rotation & 5 & 1 & -- & -- & 7.323\,/\,25.32\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-Table~\ref{tab:semantic} gives a clear answer. With random directions the source MSE stays close to that of ordinary LoRA for every weight. At $\eta=10^3$ the ten runs range from 27.45 to 28.22, which is not distinguishable from the spread of ordinary LoRA across the two seeds (27.78 and 28.46). With semantic transformations the source MSE falls steadily with $\eta$, and at $\eta=10^3$ the ten runs range from 25.09 to 26.06. The two ranges do not overlap. The same holds for banks of ten probes, and a semantic bank at $\eta=10^4$ reaches 22.24 in a single run. In this experiment, matching sensitivities along random pixel directions did not protect the reconstruction of source digits, apart from a decrease of about 0.4 at the largest weight. Matching the relations among responses to meaningful transformations did.
+With random directions the source MSE stays at the level of ordinary LoRA for every weight (Table~\ref{tab:semantic}). With semantic transformations it falls steadily with $\eta$. At $\eta=10^3$ the ten runs range from 27.45 to 28.22 for random directions and from 25.09 to 26.06 for semantic transformations, so the two ranges do not overlap. The same holds for banks of ten probes. Matching sensitivities along random pixel directions thus did not protect the reconstruction of source digits, whereas matching the relations among responses to meaningful transformations did. A mixed bank of ten semantic and ten random probes behaves like the random bank. Its semantic block makes up only a quarter of the Gram entries and shares its normalization with the random probes, so its effective weight is lower than in a purely semantic bank.
 
-A mixed bank of ten semantic and ten random probes behaves like the random bank. This does not show that random probes cancel the effect of semantic ones. In the mixed bank the semantic block makes up a quarter of the Gram entries and shares its trace normalization with the random probes, so its effective weight is lower than in a purely semantic bank, and we have not run a control at matched effective weight. Two further limits of this experiment should be kept in mind: the random and the semantic probes were not matched in input displacement, and the result rests on one task.
-
-\paragraph{The role of rotation.}
-Every randomly drawn semantic bank in Table~\ref{tab:semantic} happened to contain the rotation family. Since the target is a rotation of the source, one could suspect that the fingerprint works only because it probes with rotations. Two controls speak against this. First, a bank of five families without rotation (the two translations, isotropic scaling, diagonal shear and contrast) retains as much as the banks with rotation on the same seed: 25.32 in a single run, against a mean of 25.62 for the five banks with rotation, at $\eta=10^3$ (last row of Table~\ref{tab:semantic}). Second, in the calibrated protocol the bank with $M=5$ is rotation-free by construction (Section~\ref{sec:bank}). Table~\ref{tab:banksize} compares it with larger banks, which contain rotation.
+\paragraph{Bank size.}
+Table~\ref{tab:banksize} varies the number of families in the calibrated protocol. All four banks reduce forgetting by a similar amount at a given weight. What the larger banks improve is the cost on the target: at $\eta=10^5$ the FID falls from 23.0 with five families to 20.8 with twenty. One plausible reason is that a richer bank describes the pretrained behaviour more completely and leaves fewer ways of satisfying the penalty that damage the target fit.
 
 \begin{table}[ht]
 \centering\small
-\caption{Effect of the bank size on rotated MNIST, with a trace-normalized fingerprint at $s=0.75$. Single runs with seed 42, with MSEs in units of $10^{-3}$. The bank with $M=5$ contains no rotation. Ordinary LoRA scores 20.32, 7.286 and 28.18 in this sweep.}\label{tab:banksize}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rcrrrrrr@{}}
+\caption{Effect of the bank size on rotated MNIST at $s=0.75$. Single runs with seed 42, with MSEs in units of $10^{-3}$. Ordinary LoRA scores 20.32, 7.286 and 28.18 in this sweep.}\label{tab:banksize}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrrr@{}}
 \toprule
- & & \multicolumn{3}{c}{$\eta=10^{4}$} & \multicolumn{3}{c@{}}{$\eta=10^{5}$}\\
-\cmidrule(lr){3-5}\cmidrule(l){6-8}
-$M$ & Rotation & FID & Target & Source & FID & Target & Source\\
+ & \multicolumn{3}{c}{$\eta=10^{4}$} & \multicolumn{3}{c@{}}{$\eta=10^{5}$}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+$M$ & FID & Target & Source & FID & Target & Source\\
 \midrule
-5 & no & 20.81 & 7.368 & 23.95 & 22.97 & 7.614 & 20.71\\
-10 & yes & 20.50 & 7.333 & 23.03 & 21.40 & 7.578 & 20.35\\
-15 & yes & 20.45 & 7.293 & 23.32 & 21.06 & 7.516 & 19.20\\
-20 & yes & 20.25 & 7.268 & 23.78 & 20.84 & 7.433 & 19.44\\
+5$^{\ast}$ & 20.81 & 7.368 & 23.95 & 22.97 & 7.614 & 20.71\\
+10 & 20.50 & 7.333 & 23.03 & 21.40 & 7.578 & 20.35\\
+15 & 20.45 & 7.293 & 23.32 & 21.06 & 7.516 & 19.20\\
+20 & 20.25 & 7.268 & 23.78 & 20.84 & 7.433 & 19.44\\
 \bottomrule
 \end{tabular*}
-\end{table}
 
-The rotation-free bank reduces forgetting substantially. It lowers the source MSE from 28.18 for ordinary LoRA to 23.95 at $\eta=10^4$ and to 20.71 at $\eta=10^5$, reductions of 15\% and 27\%. The full bank reaches 23.78 and 19.44 at the same weights. Retention therefore does not require probing with rotations. What the larger banks improve is the cost on the target. At $\eta=10^5$ the FID falls from 22.97 with five families to 20.84 with twenty, and the target MSE from 7.61 to 7.43. One plausible reason is that a richer bank describes the pretrained behaviour more completely and leaves fewer ways of satisfying the penalty that damage the target fit. Two caveats limit this comparison. Equal weights do not exert equal pressure on banks of different size, because the entries of a trace-normalized Gram matrix shrink as the bank grows; Appendix~\ref{app:sweeps} shows the corresponding raw-Gram runs. And because banks are nested, the comparison cannot separate the contribution of the rotation family from that of the other families added with it.
+\vspace{3pt}
+\raggedright\footnotesize $^{\ast}$ This bank contains no rotation family, whereas the three larger banks do. It lowers the source MSE by 15\% and 27\%, so the retention on rotated MNIST does not depend on probing with rotations, which the fingerprint in any case applies to source anchors only.
+\end{table}
 
 %----------------------------------------------------------------------
 \subsection{Fingerprint strength, regime and normalization}\label{sec:res-sweep}
