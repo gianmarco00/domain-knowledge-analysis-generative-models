@@ -37,11 +37,16 @@ METHOD_SLUGS = {"Transformation fingerprint": "trans-fingerprint",
                 "Target geometry, target only": "target-geometry-target-only"}
 METHOD_LABELS = {"Transformation fingerprint": "Trans. fingerprint", "Target geometry, full": "Full",
                  "Target geometry, target only": "Target only"}
-IMAGE_NAME = re.compile(r"^[a-z_]+__seed-\d+__set-[a-z0-9-]+__sample-\d+__col-\d+-[a-z0-9-]+__run-[a-z0-9]+\.png$")
+# Fixed table position of each model type, identical for every task.
+COLUMN_ORDER = {"source-vae": 1, "ordinary-lora": 2, "trans-fingerprint": 3, "target-geometry-full": 4,
+                "target-geometry-target-only": 5}
+# Any image this script writes (current or earlier naming); others in the folder are left alone.
+IMAGE_NAME = re.compile(r"^[a-z_]+__seed-\d+__set-[a-z0-9-]+__sample-\d+__col-\d+-[a-z0-9-]+__run-[a-z0-9-_]+\.png$")
 
 
 def relative(path):
-    return Path(path).resolve().relative_to(REPO_ROOT).as_posix()
+    path = Path(path).resolve()
+    return path.relative_to(REPO_ROOT).as_posix() if path.is_relative_to(REPO_ROOT) else path.as_posix()
 
 
 def file_hash(path):
@@ -91,34 +96,63 @@ def describe_columns(curated, rows):
     return columns
 
 
-def update_archive():
-    """Add saved curated samples to the archive. Never removes archived samples."""
+def sample_set_of(curated):
+    return "all" if curated["number"] == "all" else f"run-{curated['number']}"
+
+
+def matching_archive(curated):
+    """The archive file of this curated file's task, set, seed and exact checkpoints, if any."""
+    stem = f"{curated['task']}__set-{sample_set_of(curated)}__seed-{curated['seed']}"
+    hashes = list(curated["checkpoints"].values())
+    candidates = sorted(ARCHIVE_DIR.glob(f"{stem}.json")) + sorted(ARCHIVE_DIR.glob(f"{stem}__models-*.json"))
+    for path in candidates:
+        archive = json.loads(path.read_text())
+        if [c["sha256"] for c in archive["models"]] == hashes:
+            return path, archive
+    return ARCHIVE_DIR / f"{stem}{'__models-' + sha256(''.join(hashes).encode()).hexdigest()[:8] if candidates else ''}.json", None
+
+
+def unarchived(curated):
+    _, archive = matching_archive(curated)
+    known = {s["sample_id"] for s in archive["samples"]} if archive else set()
+    return [s for s in curated["saved"] if s["id"] not in known]
+
+
+def update_archive(sources=None):
+    """Add saved curated samples to the archive. Never removes archived samples.
+
+    Each archive file covers one task, sample set, seed and exact set of checkpoints; when the
+    selected models change, the samples go to a new file and the old file keeps the old images.
+    """
     rows = metric_rows()
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
-    for source in sorted(CURATED_DIR.glob("*.json")):
-        curated = json.loads(source.read_text())
-        if not curated["saved"]:
-            continue
-        sample_set = "all" if curated["number"] == "all" else f"run-{curated['number']}"
-        path = ARCHIVE_DIR / f"{curated['task']}__set-{sample_set}__seed-{curated['seed']}.json"
-        columns = describe_columns(curated, rows)
-        archive = json.loads(path.read_text()) if path.exists() else None
-        if archive and [c["sha256"] for c in archive["models"]] != [c["sha256"] for c in columns]:
-            path = path.with_name(path.stem + f"__models-{sha256(json.dumps(columns).encode()).hexdigest()[:8]}.json")
-            archive = json.loads(path.read_text()) if path.exists() else None
-        if archive is None:
-            archive = {"format": FORMAT, "task": curated["task"], "task_label": TASK_LABELS[curated["task"]],
-                       "sample_set": sample_set, "seed": curated["seed"],
-                       "source_file": relative(source), "salt": curated["salt"],
-                       "latent_dim": len(curated["saved"][0]["latent"]),
-                       "rendering": "image = Vae.generate_images(n, z) = sigmoid(decoder(z)), values in [0, 1], "
-                                    "LoRA adapters enabled; shown in grayscale with vmin=0, vmax=1",
-                       "models": columns, "samples": []}
-        known = {s["sample_id"] for s in archive["samples"]}
-        added = [{"sample_id": s["id"], "latent": s["latent"]} for s in curated["saved"] if s["id"] not in known]
-        archive["samples"] = sorted(archive["samples"] + added, key=lambda s: s["sample_id"])
-        path.write_text(json.dumps(archive, indent=1, ensure_ascii=False) + "\n")
-        print(f"{relative(path)}: {len(archive['samples'])} sample(s), {len(added)} new")
+    for source in (sources or sorted(CURATED_DIR.glob("*.json"))):
+        try:
+            archive_file(source, rows)
+        except Exception as error:
+            if sources:  # an explicit request (e.g. from the notebook) must not fail silently
+                raise
+            print(f"Skipped {Path(source).name}: {error}")
+
+
+def archive_file(source, rows):
+    curated = json.loads(Path(source).read_text())
+    added = unarchived(curated) if curated["saved"] else []
+    if not added:
+        return
+    path, archive = matching_archive(curated)
+    if archive is None:
+        archive = {"format": FORMAT, "task": curated["task"], "task_label": TASK_LABELS[curated["task"]],
+                   "sample_set": sample_set_of(curated), "seed": curated["seed"],
+                   "source_file": relative(source), "salt": curated["salt"],
+                   "latent_dim": len(curated["saved"][0]["latent"]),
+                   "rendering": "image = Vae.generate_images(n, z) = sigmoid(decoder(z)), values in [0, 1], "
+                                "LoRA adapters enabled; shown in grayscale with vmin=0, vmax=1",
+                   "models": describe_columns(curated, rows), "samples": []}
+    archive["samples"] = sorted(archive["samples"] + [{"sample_id": s["id"], "latent": s["latent"]} for s in added],
+                                key=lambda s: s["sample_id"])
+    path.write_text(json.dumps(archive, indent=1, ensure_ascii=False) + "\n")
+    print(f"{relative(path)}: {len(archive['samples'])} sample(s), {len(added)} new")
 
 
 # ---------------------------------------------------------------- rendering
@@ -143,10 +177,14 @@ def load_model(column, cache):
     return cache[path]
 
 
+def model_tag(column):
+    return column["model_id"] or "source"
+
+
 def image_name(archive, sample, column):
     return (f"{archive['task']}__seed-{archive['seed']}__set-{archive['sample_set']}"
-            f"__sample-{sample['sample_id']:03d}__col-{column['column']}-{column['slug']}"
-            f"__run-{column['run_number']}.png")
+            f"__sample-{sample['sample_id']:03d}__col-{COLUMN_ORDER[column['slug']]}-{column['slug']}"
+            f"__run-{column['run_number']}__model-{model_tag(column)}.png")
 
 
 README = """# Rendered curated samples
@@ -154,16 +192,19 @@ README = """# Rendered curated samples
 Generated by `scripts/render_sample_archive.py` from `../sample_archive/`. Do not edit by hand;
 rerunning the script rewrites this folder (same file names, no duplicates).
 
-File name: `<task>__seed-<seed>__set-<set>__sample-<id>__col-<column>-<model>__run-<run>.png`
+File name: `<task>__seed-<seed>__set-<set>__sample-<id>__col-<column>-<model>__run-<run>__model-<model id>.png`
 
 - task: rotated_mnist (MNIST → rotated MNIST), upper_emnist (MNIST → upper EMNIST), emnist (MNIST → EMNIST)
 - seed: training seed of the adapted models (42, 17 or 73)
 - set: `all` = curated with every selected regularized run side by side; `run-N` = curated with run N only
 - sample: latent-vector id within (task, set, seed). All columns with the same task, seed, set and
   sample come from the same latent vector, so they form one table row.
-- column: position in the row (1 = Source VAE, 2 = Ordinary LoRA, 3+ = regularized models)
-- model: source-vae, ordinary-lora, trans-fingerprint, target-geometry-full, target-geometry-target-only
+- column + model: fixed table position, the same for every task: 1 source-vae, 2 ordinary-lora,
+  3 trans-fingerprint (transformation fingerprint), 4 target-geometry-full, 5 target-geometry-target-only.
+  A task without one of these models simply has no image for that column.
 - run: selected-seed run number (`none` for the source VAE, `vanilla` for ordinary LoRA)
+- model id: the trained model (`model_id` in the selected-seed metrics.csv; `source` for the source VAE).
+  If a run was later replaced by a different model, both versions exist and differ only in this tag.
 
 `manifest.csv` lists every image with these fields plus the method configuration, model id and checkpoint.
 Images are {size}×{size} grayscale (28×28 decoder output upscaled ×{scale}, nearest neighbour).
@@ -171,9 +212,10 @@ Images are {size}×{size} grayscale (28×28 decoder output upscaled ×{scale}, n
 
 
 @torch.inference_mode()
-def render(scale=8, archive_dir=ARCHIVE_DIR, image_dir=IMAGE_DIR):
+def render(scale=8, archive_dir=None, image_dir=None):
+    archive_dir, image_dir = Path(archive_dir or ARCHIVE_DIR), Path(image_dir or IMAGE_DIR)
     image_dir.mkdir(parents=True, exist_ok=True)
-    cache, manifest = {}, []
+    cache, manifest, written = {}, [], {}
     for path in sorted(Path(archive_dir).glob("*.json")):
         archive = json.loads(path.read_text())
         if archive.get("format") != FORMAT:
@@ -185,20 +227,25 @@ def render(scale=8, archive_dir=ARCHIVE_DIR, image_dir=IMAGE_DIR):
                 pixels = np.rint(np.clip(image[0], 0, 1) * 255).astype(np.uint8)
                 pixels = pixels.repeat(scale, axis=0).repeat(scale, axis=1)
                 name = image_name(archive, sample, column)
+                if name in written:  # same sample and model in another archive file (models added later)
+                    if written[name] != pixels.tobytes():
+                        raise ValueError(f"Two archive files give different images for {name}.")
+                    continue
+                written[name] = pixels.tobytes()
                 Image.fromarray(pixels).save(image_dir / name)
                 manifest.append({"file": name, "task": archive["task"], "task_label": archive["task_label"],
                                  "seed": archive["seed"], "sample_set": archive["sample_set"],
-                                 "sample_id": sample["sample_id"], "column": column["column"],
+                                 "sample_id": sample["sample_id"], "column": COLUMN_ORDER[column["slug"]],
                                  "model": column["slug"], "model_label": column["label"],
                                  "role": column["role"], "run_number": column["run_number"],
                                  "method": column["method"], "configuration": column["configuration"] or "",
-                                 "model_id": column["model_id"] or "", "checkpoint": column["checkpoint"],
+                                 "model_id": model_tag(column), "checkpoint": column["checkpoint"],
                                  "archive": relative(path)})
     keep = {row["file"] for row in manifest}
     stale = [p for p in image_dir.glob("*.png") if IMAGE_NAME.match(p.name) and p.name not in keep]
     for p in stale:  # images of samples no longer in the archive
         p.unlink()
-    manifest.sort(key=lambda r: (r["task"], r["seed"], r["sample_set"], r["sample_id"], r["column"]))
+    manifest.sort(key=lambda r: (r["task"], r["seed"], r["sample_set"], r["sample_id"], r["column"], r["model_id"]))
     with (image_dir / "manifest.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(manifest[0]) if manifest else ["file"])
         writer.writeheader()

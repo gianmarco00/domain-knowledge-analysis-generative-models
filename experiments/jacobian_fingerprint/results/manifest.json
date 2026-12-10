@@ -1,0 +1,161 @@
+{
+  "torch_version": "2.12.1",
+  "dtype": "float32",
+  "threads": 4,
+  "sample_seed": 812,
+  "seeds": [
+    42,
+    17,
+    73
+  ],
+  "strengths": [
+    0.01,
+    0.1,
+    0.75
+  ],
+  "images": 96,
+  "anchor_batch": 4,
+  "checkpoints": {
+    "42": {
+      "fingerprint": {
+        "path": "ablations/vae_mnist_rotated_mnist_output_gram_unnormalized/models/output_gram_seed_42_eta_100_M_20_s_0.75_7798151e4d/checkpoints/best.pt",
+        "sha256": "c989ee556b4e4d86d8bb3870937c4134585aa5af52d67490affe370527ae0b47"
+      },
+      "ordinary": {
+        "path": "ablations/vae_mnist_target_geometry/models/target_geometry_ordinary_lora_seed_42_eta_0_B_0_08409eae5f/checkpoints/best.pt",
+        "sha256": "196ed160aad23a47335afb1fe9811408209f19f5880187aab644c1c34727c389"
+      },
+      "source": {
+        "path": "runs/vae_mnist_lr_0.001_29_jul_1606_B_beta_1.7_LD_16/checkpoints/best.pt",
+        "sha256": "9fb90dd92e163e4478a899e83c675d1117ce9c2ae1a3d1fd1e1f861d84636866"
+      }
+    },
+    "17": {
+      "fingerprint": {
+        "path": "ablations/vae_mnist_selected_seeds/models/rotated_mnist/3_seed_17_4f51541715/checkpoints/best.pt",
+        "sha256": "957b90ab9b60c27318ec669adc01d315978b4d720b46074b9edd986636522978"
+      },
+      "ordinary": {
+        "path": "ablations/vae_mnist_selected_seeds/models/rotated_mnist/vanilla_seed_17_becb1e2a4d/checkpoints/best.pt",
+        "sha256": "1798cb8cf3504b2b891affa9651a5914de7de0c8e4a7b07a397eb9aa9ae576a9"
+      },
+      "source": {
+        "path": "runs/vae_mnist_lr_0.001_29_jul_1606_B_beta_1.7_LD_16/checkpoints/best.pt",
+        "sha256": "9fb90dd92e163e4478a899e83c675d1117ce9c2ae1a3d1fd1e1f861d84636866"
+      }
+    },
+    "73": {
+      "fingerprint": {
+        "path": "ablations/vae_mnist_selected_seeds/models/rotated_mnist/3_seed_73_95d6f5e01f/checkpoints/best.pt",
+        "sha256": "2db40a1531ee35eebc25e9fa4d5e79f4081028e840b4780951eee6e31979c253"
+      },
+      "ordinary": {
+        "path": "ablations/vae_mnist_selected_seeds/models/rotated_mnist/vanilla_seed_73_e5b5fc5423/checkpoints/best.pt",
+        "sha256": "c76ed993ac1919bea446cf7e10f89537d6ff8507d4107e8c53ffd958f09deb41"
+      },
+      "source": {
+        "path": "runs/vae_mnist_lr_0.001_29_jul_1606_B_beta_1.7_LD_16/checkpoints/best.pt",
+        "sha256": "9fb90dd92e163e4478a899e83c675d1117ce9c2ae1a3d1fd1e1f861d84636866"
+      }
+    }
+  },
+  "mnist_test_indices": [
+    6011,
+    9173,
+    9840,
+    696,
+    8793,
+    1010,
+    2856,
+    5955,
+    9134,
+    3182,
+    9048,
+    2953,
+    447,
+    9910,
+    5822,
+    6047,
+    5059,
+    7291,
+    9556,
+    1765,
+    3022,
+    795,
+    8696,
+    8288,
+    8211,
+    302,
+    1901,
+    9486,
+    7893,
+    5679,
+    707,
+    4731,
+    4465,
+    7534,
+    1662,
+    3461,
+    7163,
+    1671,
+    8460,
+    3527,
+    7904,
+    7740,
+    5381,
+    9582,
+    5050,
+    1784,
+    5416,
+    6385,
+    3145,
+    8064,
+    1231,
+    9937,
+    7293,
+    6127,
+    3805,
+    1249,
+    3158,
+    1349,
+    7596,
+    2436,
+    6324,
+    7694,
+    7562,
+    7938,
+    3446,
+    4954,
+    5926,
+    5937,
+    2352,
+    2319,
+    4672,
+    7876,
+    3987,
+    4237,
+    2749,
+    7760,
+    7772,
+    7538,
+    1388,
+    121,
+    9659,
+    5010,
+    9253,
+    6329,
+    4401,
+    6460,
+    2672,
+    1684,
+    4261,
+    1835,
+    5025,
+    2789,
+    9045,
+    1990,
+    375,
+    7304
+  ],
+  "wall_seconds": 69.9
+}
