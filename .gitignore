@@ -16,6 +16,7 @@ datasets/transformed/
 datasets/EMNIST/
 ablations/**/models/**/*.pt
 !ablations/vae_mnist_selected_seeds/**/models/**/*.pt
+thesis/
 
 ablations/vae_mnist_selected_seeds/results/sample_archive_images
 
