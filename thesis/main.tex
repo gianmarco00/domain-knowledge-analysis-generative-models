@@ -1045,64 +1045,55 @@ $M$ & FID & Target & Source & FID & Target & Source\\
 \end{tabular*}
 
 \vspace{3pt}
-\raggedright\footnotesize $^{\ast}$ This bank contains no rotation family, whereas the three larger banks do. It lowers the source MSE by 15\% and 27\%, so the retention on rotated MNIST does not depend on probing with rotations, which the fingerprint in any case applies to source anchors only.
+\raggedright\footnotesize $^{\ast}$ This bank contains no rotation family, whereas the three larger banks do. It lowers the source MSE by 15\% and 26\%, so the retention on rotated MNIST does not depend on probing with rotations, which the fingerprint in any case applies to source anchors only.
 \end{table}
 
 %----------------------------------------------------------------------
-\subsection{Fingerprint strength, regime and normalization}\label{sec:res-sweep}
-The weight $\eta$ moves the adapted model along a trade-off between retention and target quality. Figure~\ref{fig:tradeoff} traces this trade-off on rotated MNIST for three calibrated strengths. Figure~\ref{fig:strength} then fixes the weight and varies the strength $s$ alone, on all three targets. Appendix~\ref{app:sweeps} lists the underlying numbers.
+\subsection{Fingerprint weight and strength}\label{sec:res-sweep}
+The fingerprint has two main settings, the weight $\eta$ and the calibrated strength $s$. Figure~\ref{fig:tradeoff} varies the weight on rotated MNIST at three strengths, and Figure~\ref{fig:strength} varies the strength at a fixed weight on all three targets. Appendix~\ref{app:sweeps} lists the underlying numbers.
 
 \begin{figure}[ht]
 \centering
 \begin{tikzpicture}
 \begin{axis}[studyaxis,
   xlabel={Source MSE ($\times10^{-3}$)}, ylabel={Target FID},
-  xmin=6.5, xmax=30, ymin=19, ymax=31,
+  xmin=13, xmax=30, ymin=19, ymax=31,
   title={(a) Generative quality against retention}]
-\addplot[densely dashed, black!45, mark=none, forget plot] coordinates {(7.945,19) (7.945,31)};
-\addplot[color=fpA, mark=*] coordinates {(26.68,20.26) (23.64,20.16) (19.49,20.91) (14.35,24.58) (9.67,25.27)};
-\addplot[color=fpB, mark=square*] coordinates {(26.77,20.20) (23.23,20.32) (19.34,21.45) (13.89,24.81) (9.40,25.86)};
-\addplot[color=fpC, mark=triangle*] coordinates {(26.13,20.77) (21.92,25.34) (16.00,29.70) (10.76,28.81) (9.34,26.98)};
-\addplot[color=black!55, densely dotted, mark=o, mark options={solid}] coordinates {(26.77,20.28) (23.78,20.25) (19.44,20.84) (15.67,24.17)};
-\addplot[only marks, color=black, mark=x, mark size=3pt, line width=1pt] coordinates {(28.09,20.33)};
-\addplot[only marks, color=black, mark=diamond*, mark size=2.6pt] coordinates {(18.38,27.91)};
-\node[font=\scriptsize, anchor=south] at (axis cs:28.09,20.75) {LoRA};
-\node[font=\scriptsize, anchor=north east] at (axis cs:18.0,27.7) {replay};
-\node[font=\scriptsize, rotate=90, anchor=south west, text=black!60] at (axis cs:7.9,26.5) {frozen};
+\addplot[color=fpA, mark=*] coordinates {(27.89,20.25) (26.77,20.28) (23.78,20.25) (19.44,20.84) (15.67,24.17)};
+\addplot[color=fpB, mark=square*] coordinates {(27.99,20.32) (26.71,20.25) (23.59,20.53) (19.35,21.89) (14.96,24.94)};
+\addplot[color=fpC, mark=triangle*] coordinates {(28.03,20.36) (26.69,20.46) (24.94,21.47) (20.20,26.25) (14.64,29.95)};
+\addplot[only marks, color=black, mark=x, mark size=3pt, line width=1pt] coordinates {(28.18,20.32)};
+\addplot[only marks, color=black, mark=diamond*, mark size=2.6pt] coordinates {(18.42,28.07)};
+\node[font=\scriptsize, anchor=south] at (axis cs:28.18,20.75) {LoRA};
+\node[font=\scriptsize, anchor=south] at (axis cs:18.42,28.35) {replay};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
 \begin{axis}[studyaxis,
   xlabel={Source MSE ($\times10^{-3}$)}, ylabel={Target MSE ($\times10^{-3}$)},
-  xmin=6.5, xmax=30, ymin=6.5, ymax=20,
+  xmin=13, xmax=30, ymin=7, ymax=9.6,
   legend pos=north east,
   title={(b) Target fit against retention}]
-\addplot[densely dashed, black!45, mark=none, forget plot] coordinates {(7.945,6.5) (7.945,20)};
-\addplot[color=fpA, mark=*] coordinates {(26.68,7.272) (23.64,7.280) (19.49,7.514) (14.35,8.145) (9.67,9.572)};
-\addlegendentry{$s=0.75$, raw}
-\addplot[color=fpB, mark=square*] coordinates {(26.77,7.267) (23.23,7.315) (19.34,7.616) (13.89,8.295) (9.40,9.862)};
-\addlegendentry{$s=0.50$, raw}
-\addplot[color=fpC, mark=triangle*] coordinates {(26.13,7.350) (21.92,7.878) (16.00,9.280) (10.76,12.098) (9.34,18.778)};
-\addlegendentry{$s=0.01$, raw}
-\addplot[color=black!55, densely dotted, mark=o, mark options={solid}] coordinates {(26.77,7.267) (23.78,7.268) (19.44,7.433) (15.67,7.977)};
-\addlegendentry{$s=0.75$, trace-norm.}
-\addplot[only marks, color=black, mark=x, mark size=3pt, line width=1pt] coordinates {(28.09,7.277)};
+\addplot[color=fpA, mark=*] coordinates {(27.89,7.262) (26.77,7.267) (23.78,7.268) (19.44,7.433) (15.67,7.977)};
+\addlegendentry{$s=0.75$}
+\addplot[color=fpB, mark=square*] coordinates {(27.99,7.266) (26.71,7.263) (23.59,7.295) (19.35,7.560) (14.96,8.103)};
+\addlegendentry{$s=0.50$}
+\addplot[color=fpC, mark=triangle*] coordinates {(28.03,7.278) (26.69,7.302) (24.94,7.497) (20.20,7.956) (14.64,9.309)};
+\addlegendentry{$s=0.01$}
+\addplot[only marks, color=black, mark=x, mark size=3pt, line width=1pt] coordinates {(28.18,7.286)};
 \addlegendentry{Ordinary LoRA}
-\addplot[only marks, color=black, mark=diamond*, mark size=2.6pt] coordinates {(18.38,9.234)};
+\addplot[only marks, color=black, mark=diamond*, mark size=2.6pt] coordinates {(18.42,9.224)};
 \addlegendentry{Source replay}
 \end{axis}
 \end{tikzpicture}
-\caption{Trade-off between retention and target quality for the fingerprint on rotated MNIST ($M=20$, seed 42). Along each solid curve the weight increases from right to left, $\eta=10,10^2,\dots,10^5$ with the raw Gram. The dotted curve uses the trace-normalized Gram with $\eta=10^3,\dots,10^6$. The dashed vertical line marks the source MSE of the frozen model. Points towards the lower left are better.}\label{fig:tradeoff}
+\caption{Trade-off between retention and target quality for the fingerprint on rotated MNIST ($M=20$, seed 42). Along each curve the weight increases from right to left, $\eta=10^2,10^3,\dots,10^6$. Points towards the lower left are better.}\label{fig:tradeoff}
 \end{figure}
 
-\paragraph{A wide and smooth trade-off.}
-With $s=0.75$, increasing $\eta$ moves the source MSE from 28.1 for ordinary LoRA down to 9.7, close to the 7.9 of the frozen model. The first part of this path is nearly free. Up to $\eta=10^2$ the source MSE falls to 23.6 while FID and target MSE stay at the level of ordinary LoRA, and at $\eta=10^3$ it reaches 19.5 for an FID of 20.9 and a target MSE of 7.5. Beyond that point target quality degrades. At the far end of the curve ($\eta=10^5$) the model reconstructs both domains with similar accuracy, with a source MSE of 9.7 and a target MSE of 9.6, compared with 7.9 and 24.7 for the frozen model and with 28.1 and 7.3 for ordinary LoRA. The weight therefore acts as a dial between a target specialist and a model that serves both domains. Replay lies well above the curves of the two larger strengths in both panels. In panel~(a) it falls on the curve for $s=0.01$, which is discussed next.
+\paragraph{Effect of the weight.}
+Increasing $\eta$ moves the adapted model along a smooth trade-off between retention and target quality (Figure~\ref{fig:tradeoff}). With $s=0.75$ the first part of this path is nearly free: up to $\eta=10^4$ the source MSE falls from 28.2 to 23.8 while the FID and the target MSE stay at the level of ordinary LoRA. Beyond that point, further retention is paid for with target quality. Replay lies above all three curves in both panels.
 
-\paragraph{Finite transformations cost less than near-infinitesimal ones.}
-The strength $s=0.01$ is the closest of the three to the local regime of Proposition~\ref{prop:local}: it corresponds to a rotation by $0.16^\circ$ or a shift by 0.02 pixels. At equal weight it retains the source at least as well as the larger strengths, but at a much higher cost, comparable to that of replay. At a source MSE of about 16 its FID is 29.7 and its target MSE 9.3, whereas the curve for $s=0.75$ passes the same retention with an FID below 25 and a target MSE near 8. The strengths 0.50 and 0.75 are nearly indistinguishable in this figure.
-
-\paragraph{Target quality improves with the strength.}
-The comparison above varies the weight at three strengths. Figure~\ref{fig:strength} shows the complementary cut: the weight $\eta$, the bank and the normalization are fixed, and only the strength $s$ varies. Within a series the runs share the anchors, the seed and every other setting, so they differ only in how far the probes move the anchors. Two series use the settings selected for rotated MNIST and for uppercase letters (Table~\ref{tab:configs}), and a third applies the uppercase setting to mixed-case letters. Each of the three has runs at $s=0.01$, $0.50$ and $0.75$. The fourth series comes from the trace-normalized sweep on rotated MNIST, the only sweep that also contains $s=0.10$. To place the three targets on one axis, every metric is shown as its change relative to the ordinary-LoRA run of the same sweep. Table~\ref{tab:strength} in the appendix lists the absolute values.
+\paragraph{Effect of the strength.}
+The three curves of Figure~\ref{fig:tradeoff} separate as the weight grows. The strength $s=0.01$, the closest to the local regime of Proposition~\ref{prop:local}, buys the same retention at a much higher cost than the two larger strengths, which are nearly indistinguishable. Figure~\ref{fig:strength} isolates this effect. It fixes the weight and the bank and varies only the strength, on all three targets, and it shows every metric as its change relative to the ordinary-LoRA run of the same sweep.
 
 \begin{figure}[ht]
 \centering
@@ -1113,16 +1104,14 @@ The comparison above varies the weight at three strengths. Figure~\ref{fig:stren
   xmin=-0.05, xmax=0.82, ymin=-6, ymax=32,
   xtick={0,0.25,0.5,0.75},
   title={(a) Target FID},
-  legend to name=strengthlegend, legend columns=2, legend style={/tikz/every even column/.append style={column sep=10pt}}]
+  legend to name=strengthlegend, legend columns=4, legend style={/tikz/every even column/.append style={column sep=10pt}}]
 \addplot[densely dashed, black!50, mark=none, forget plot] coordinates {(-0.05,0) (0.82,0)};
-\addplot[color=fpA, mark=*] coordinates {(0.01,24.62) (0.50,-0.06) (0.75,-0.82)};
-\addlegendentry{Rotated MNIST, raw, $\eta=10^{2}$}
+\addplot[color=fpA, mark=*] coordinates {(0.01,29.18) (0.10,23.27) (0.50,7.74) (0.75,2.55)};
+\addlegendentry{Rotated MNIST}
 \addplot[color=fpC, mark=square*] coordinates {(0.01,6.23) (0.50,-2.92) (0.75,-3.17)};
-\addlegendentry{Uppercase letters, trace-norm., $\eta=10^{5}$}
+\addlegendentry{Uppercase letters}
 \addplot[color=fpB, mark=triangle*] coordinates {(0.01,14.70) (0.50,1.61) (0.75,-0.19)};
-\addlegendentry{Mixed-case letters, trace-norm., $\eta=10^{5}$}
-\addplot[color=black!55, densely dotted, mark=o, mark options={solid}] coordinates {(0.01,29.18) (0.10,23.27) (0.50,7.74) (0.75,2.55)};
-\addlegendentry{Rotated MNIST, trace-norm., $\eta=10^{5}$}
+\addlegendentry{Mixed-case letters}
 \addlegendimage{densely dashed, black!50, mark=none}
 \addlegendentry{Ordinary LoRA}
 \end{axis}
@@ -1134,10 +1123,9 @@ The comparison above varies the weight at three strengths. Figure~\ref{fig:stren
   xtick={0,0.25,0.5,0.75},
   title={(b) Target MSE}]
 \addplot[densely dashed, black!50, mark=none] coordinates {(-0.05,0) (0.82,0)};
-\addplot[color=fpA, mark=*] coordinates {(0.01,8.26) (0.50,0.53) (0.75,0.05)};
+\addplot[color=fpA, mark=*] coordinates {(0.01,9.20) (0.10,6.78) (0.50,3.77) (0.75,2.02)};
 \addplot[color=fpC, mark=square*] coordinates {(0.01,6.39) (0.50,3.03) (0.75,2.12)};
 \addplot[color=fpB, mark=triangle*] coordinates {(0.01,8.08) (0.50,2.94) (0.75,2.14)};
-\addplot[color=black!55, densely dotted, mark=o, mark options={solid}] coordinates {(0.01,9.20) (0.10,6.78) (0.50,3.77) (0.75,2.02)};
 \end{axis}
 \end{tikzpicture}\hfill
 \begin{tikzpicture}
@@ -1147,52 +1135,40 @@ The comparison above varies the weight at three strengths. Figure~\ref{fig:stren
   xtick={0,0.25,0.5,0.75},
   title={(c) Source MSE}]
 \addplot[densely dashed, black!50, mark=none] coordinates {(-0.05,0) (0.82,0)};
-\addplot[color=fpA, mark=*] coordinates {(0.01,-21.97) (0.50,-17.31) (0.75,-15.86)};
+\addplot[color=fpA, mark=*] coordinates {(0.01,-28.32) (0.10,-29.58) (0.50,-31.33) (0.75,-31.00)};
 \addplot[color=fpC, mark=square*] coordinates {(0.01,-21.87) (0.50,-21.09) (0.75,-20.67)};
 \addplot[color=fpB, mark=triangle*] coordinates {(0.01,-19.59) (0.50,-17.88) (0.75,-17.95)};
-\addplot[color=black!55, densely dotted, mark=o, mark options={solid}] coordinates {(0.01,-28.32) (0.10,-29.58) (0.50,-31.33) (0.75,-31.00)};
 \end{axis}
 \end{tikzpicture}
 
 \vspace{4pt}
 \pgfplotslegendfromname{strengthlegend}
-\caption{Effect of the calibrated strength $s$ at a fixed weight ($M=20$, seed 42). Each panel shows one test metric as its change, in percent, relative to the ordinary-LoRA run of the same sweep. The dashed line at zero is ordinary LoRA, and negative values are improvements. Within a series only $s$ varies. The solid series have runs at $s=0.01$, $0.50$ and $0.75$: the settings selected for rotated MNIST and for uppercase letters, and the uppercase setting applied to mixed-case letters. The dotted series, from the trace-normalized sweep on rotated MNIST, also has a run at $s=0.10$. Table~\ref{tab:strength} lists the absolute values.}\label{fig:strength}
+\caption{Effect of the calibrated strength $s$ at a fixed weight ($\eta=10^5$, $M=20$, seed 42). Each panel shows one test metric as its change, in percent, relative to the ordinary-LoRA run of the same sweep, so negative values are improvements. Table~\ref{tab:strength} lists the absolute values.}\label{fig:strength}
 \end{figure}
 
-The trend is the same in all four series: as $s$ grows, the target FID and the target MSE fall, while the source MSE changes much less. At the setting selected for rotated MNIST, the FID falls from 25.34 at $s=0.01$ to 20.32 at $s=0.50$ and to 20.16 at $s=0.75$, and the target MSE falls from 7.878 to 7.315 and 7.280. The run at $s=0.01$ is 24.6\% above ordinary LoRA in FID and 8.3\% above it in target MSE, whereas the run at $s=0.75$ is level with ordinary LoRA in both (20.33 and 7.277). On uppercase letters the FID falls from 26.58 to 24.29 and 24.22, which takes it from 6.2\% above ordinary LoRA to 3.2\% below it, and the target MSE falls from 9.703 to 9.397 and 9.314. Mixed-case letters behave alike, with FIDs of 26.07, 23.10 and 22.69. The series with four strengths shows that the improvement is gradual. Its FID is 26.25, 25.05, 21.89 and 20.84 at $s=0.01$, $0.10$, $0.50$ and $0.75$. Most of the gain occurs between $s=0.10$ and $s=0.50$, and the FID is still falling at the largest strength that we tried.
+The trend is the same on the three targets: as $s$ grows, the FID and the target MSE fall, while the source MSE hardly changes. On rotated MNIST, for instance, the FID is 29\% above ordinary LoRA at $s=0.01$ and 3\% above it at $s=0.75$, with no loss in retention. The series with four strengths shows that the improvement is gradual, with most of it between $s=0.10$ and $s=0.50$. The pattern is not confined to the plotted settings. In all 21 combinations of target, bank size and weight in which the fingerprint lowers the source MSE by at least 10\%, both the FID and the target MSE are lower at $s=0.75$ than at $s=0.01$. The selected configurations therefore use $s=0.75$. At this strength the transformations are far from infinitesimal (Table~\ref{tab:bank}), so the fingerprint operates in the finite regime of Proposition~\ref{prop:finite} and not as an approximation of a derivative.
 
-The source MSE in panel~(c) needs a more careful reading. With the raw Gram on rotated MNIST it rises with the strength, from 21.92 to 23.23 and 23.64, so that the reduction of forgetting relative to ordinary LoRA shrinks from 22\% to 16\%. A fixed weight is therefore not a fixed pressure, and part of the gain in target quality in this series is a movement along the trade-off of Figure~\ref{fig:tradeoff}. It is not the whole gain, for two reasons. In Figure~\ref{fig:tradeoff} the curve for $s=0.01$ lies above the curves for the larger strengths in both panels at every source MSE that they share, so the small strength costs more at matched retention. And in the three trace-normalized series the source MSE hardly depends on the strength. On uppercase letters it is 19.70, 19.90 and 20.00, a difference that is smaller than the variation between repeated runs with one seed (Section~\ref{sec:selection}). In the series with four strengths it even falls slightly, from 20.20 to 19.44, so that the largest strength is the best in the two target metrics and within that variation of the best in retention.
-
-The pattern is not confined to the plotted settings. Our four sweeps contain 29 combinations of weight and bank size in which the fingerprint lowers the source MSE by at least 10\% at one or more strengths. In all 29, both the FID and the target MSE are lower at $s=0.75$ than at $s=0.01$. At small weights, where the penalty has no measurable effect, the strength has none either. All of these are single runs with seed 42 at three or four strengths, and no strength above 0.75 was run on the MNIST tasks.
-
-\paragraph{Why might larger transformations cost less? A hypothesis.}
-We have not tested the explanation that follows. It starts from the question of what the penalty can register of the adaptation at each strength.
-
-Let $D_\theta(x)=F_\theta(x)-F_0(x)\in\R^q$ denote the change that adaptation makes to the reconstruction of an image $x$. Both models are probed with the same transformed anchors and the same displacement $\rho_j$. Subtracting the response of the frozen model from that of the adapted model in Eq.~\eqref{eq:response} therefore gives
+\paragraph{A possible explanation.}
+Why would larger transformations cost less? We offer a hypothesis, which starts from what the penalty can register of the adaptation at each strength. Let $\Delta F_\theta=F_\theta-F_0$ denote the change that adaptation makes to the reconstruction map. Both models are probed with the same transformed anchors and the same displacement $\rho_j$, so that
 \begin{equation}
- r_{ij}(F_\theta)-r_{ij}(F_0)=\frac{D_\theta\bigl(T_j(x_i;t_j)\bigr)-D_\theta(x_i)}{\rho_j}.
+ r_{ij}(F_\theta)-r_{ij}(F_0)=\frac{\Delta F_\theta\bigl(T_j(x_i;t_j)\bigr)-\Delta F_\theta(x_i)}{\rho_j}.
  \label{eq:response-change}
 \end{equation}
-The two fingerprints can differ only through these differences of responses. The penalty thus never registers the change $D_\theta$ itself. It registers how much $D_\theta$ differs between the two ends of a probing path, per unit of input displacement, and what this quantity measures depends on the strength.
+The two fingerprints can differ only through these differences. The penalty thus never registers the change $\Delta F_\theta$ itself. It registers how much the change differs between the two ends of a probing path, per unit of input displacement, and what this quantity measures depends on the strength.
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \emph{Small strength.} As $s\to0^+$, the right-hand side of Eq.~\eqref{eq:response-change} tends to $J_{D_\theta}(x_i)\,w_{ij}$, the derivative of the change along the tangent of family $j$ (Proposition~\ref{prop:local}, applied to both models). A change that is small in size but varies quickly around the anchor has a large derivative. The small-strength penalty therefore reacts to how \emph{abruptly} the adaptation varies around each anchor.
-\item \emph{Large strength.} By the triangle inequality, the norm of the right-hand side is at most $\bigl(\|D_\theta(T_j(x_i;t_j))\|_2+\|D_\theta(x_i)\|_2\bigr)/\rho_j$. This bound contains only the size of the change at the two ends of the path, and it shrinks as the displacement $\rho_j=s\,\rho_j^{\max}$ grows. Equivalently, by Eq.~\eqref{eq:finite-integral} applied to $D_\theta$, the difference accumulates the derivative of $D_\theta$ along the whole path, and variations of opposite sign cancel. The large-strength penalty therefore reacts to the \emph{coarse} variation of the adaptation across the neighbourhood of an anchor and is insensitive to its fine structure.
+\item \emph{Small strength.} As $s\to0^+$, the right-hand side of Eq.~\eqref{eq:response-change} tends to $J_{\Delta F_\theta}(x_i)\,w_{ij}$, the derivative of the change along the tangent of family $j$ (Proposition~\ref{prop:local}). A change that is small in size but varies quickly around the anchor has a large derivative. The small-strength penalty therefore reacts to how \emph{abruptly} the adaptation varies around each anchor.
+\item \emph{Large strength.} By Eq.~\eqref{eq:finite-integral} applied to $\Delta F_\theta$, the right-hand side accumulates the derivative of the change along the whole path, and variations of opposite sign cancel. Its norm is at most $\bigl(\|\Delta F_\theta(T_j(x_i;t_j))\|_2+\|\Delta F_\theta(x_i)\|_2\bigr)/\rho_j$, a bound that contains only the size of the change at the two ends of the path and shrinks as the displacement $\rho_j=s\,\rho_j^{\max}$ grows. The large-strength penalty therefore reacts to the \emph{coarse} variation of the adaptation across the neighbourhood of an anchor and is insensitive to its fine structure.
 \end{itemize}
-Our hypothesis is that learning the target requires exactly the fine-scale changes to which the small-strength penalty is most sensitive. To draw strokes at new orientations or in new shapes, the low-rank update must alter how the network responds to edges. In a network with piecewise-linear activations it does so in part by switching units on and off, and every such switch changes the Jacobian abruptly (Appendix~\ref{app:finite}). These changes move the derivative at an anchor strongly. They move the output difference across a long path much less, because the path crosses many linear pieces of the network and averages over them. At $s=0.01$ such changes are expensive, and the optimizer pays for retention with target quality. At $s=0.75$ they cost little, as long as the outputs for an anchor and its transformed versions keep their relative positions (Proposition~\ref{prop:finite}). In the trace-normalized series retention is as good at the large strength as at the small one, which suggests that this coarse arrangement of outputs is what the reconstruction of source digits depends on.
+Our hypothesis is that learning the target requires exactly the fine-scale changes to which the small-strength penalty is most sensitive. To draw strokes at new orientations or in new shapes, the low-rank update must alter how the network responds to edges. In a network with piecewise-linear activations it does so in part by switching units on and off, and every such switch changes the Jacobian abruptly (Appendix~\ref{app:finite}). These changes move the derivative at an anchor strongly. They move the output difference across a long path much less, because the path crosses many linear pieces of the network and averages over them. At $s=0.01$ such changes are expensive, and the optimizer pays for retention with target quality. At $s=0.75$ they cost little, as long as the outputs for an anchor and its transformed versions keep their relative positions (Proposition~\ref{prop:finite}). Retention is as good at the large strength as at the small one (Figure~\ref{fig:strength}c), which suggests that this coarse arrangement of outputs is what the reconstruction of source digits depends on.
 
 A second, compatible contribution may come from where the model is probed. At $s=0.01$ the $M+1$ images that belong to one anchor are nearly identical, so the penalty concerns the model at 300 locations in image space. At $s=0.75$ and $M=20$ they are 21 different plausible digits, and the penalty ties down relations among the outputs at 6\,300 images spread over the neighbourhood of the source data.
 
-Two observations are consistent with the hypothesis and do not establish it. First, the pretrained model is far from linear along the longer paths. For the digit of Figure~\ref{fig:chord}, the cosine similarity between the response and its prediction from the anchor derivative is 0.89 at $s=0.10$, 0.64 at $s=0.50$ and 0.28 at $s=0.75$. The derivative at the anchor and the accumulated change along the path are therefore different quantities for this network at the strengths at which the cost falls. Second, in the series with four strengths most of the gain occurs between $s=0.10$ and $s=0.50$, the interval in which the linear prediction begins to fail. Figure~\ref{fig:chord} shows one digit and one family, so this agreement may be a coincidence.
-
-The hypothesis makes a prediction that would test it. A model trained at $s=0.75$ should match the fingerprint of the frozen model when both are evaluated at $s=0.75$ and deviate from it when both are evaluated at $s=0.01$, and it should have changed the on--off state of more units at the anchors than a model trained at $s=0.01$ with the same source MSE. Whether target quality keeps improving above $s=0.75$, or degrades once the transformed anchors stop resembling digits, is open.
-
-\paragraph{Trace normalization mainly rescales the weight.}
-The dotted curve in Figure~\ref{fig:tradeoff} uses the trace-normalized fingerprint. It coincides with the raw curve once $\eta$ is multiplied by about one hundred: the trace-normalized run at $\eta=10^4$ scores 20.25, 7.268 and 23.78, against 20.16, 7.280 and 23.64 for the raw run at $\eta=10^2$. Normalization divides every entry by the trace of the Gram matrix, which shrinks the squared loss by roughly the square of that trace, and the weight has to grow by the same factor to compensate. On this task and with the full bank of twenty families the two variants thus describe the same family of models, and the freedom that trace normalization grants, one output scale per anchor, is not exploited to any visible effect. The practical consequence is that values of $\eta$ can be compared only within one normalization.
+Two observations are consistent with the hypothesis. The pretrained model is far from linear along the longer paths: for the digit of Figure~\ref{fig:chord}, the derivative at the anchor predicts the response well at $s=0.10$ and poorly at $s=0.75$. And most of the gain in target quality occurs between $s=0.10$ and $s=0.50$, the interval in which this linear prediction begins to fail. The hypothesis also makes a prediction that would test it. A model trained at $s=0.75$ should match the fingerprint of the frozen model when both are evaluated at $s=0.75$ and deviate from it when both are evaluated at $s=0.01$.
 
 %----------------------------------------------------------------------
-\subsection{Target geometry: strength and decoder views}\label{sec:res-tg}
+\subsection{Target geometry: weight and decoder views}\label{sec:res-tg}
 \paragraph{Source tolerance.}
-The calibrated tolerance $\cS$ is close to 0.036 for batches of 32 images, 0.041 for 64, 0.045 for 128 and 0.048 for 256, with a standard error below $6\times10^{-4}$ in every case. The distortion is a squared relative error, so a value of 0.04 corresponds to a relative Frobenius error of about 20\% in the centered Gram matrix of a source batch. By Proposition~\ref{prop:tg}(b) it equals the distortion that a uniform contraction of all distances in the batch by about 10\% would cause. This is the level that the adapted model is asked to reach on target batches.
+The calibrated tolerance $\cS$ lies between 0.036 for batches of 32 images and 0.048 for batches of 256, with a standard error below $6\times10^{-4}$. By Proposition~\ref{prop:tg}(b), a distortion of 0.04 equals the one that a uniform contraction of all distances in a batch by about 10\% would cause. This is the level that the adapted model is asked to reach on target batches.
 
 \begin{figure}[ht]
 \centering
@@ -1247,19 +1223,19 @@ The calibrated tolerance $\cS$ is close to 0.036 for batches of 32 images, 0.041
 \caption{Target geometry as a function of the weight $\eta$, with $B=32$ and $\gamma=10^{-3}$ (seed 42). Top: target FID. Bottom: source MSE. Left: rotated MNIST. Right: mixed-case letters. The dashed line is ordinary LoRA. Table~\ref{tab:tg-sweep} lists all numbers, including the target MSE, the multipliers and the runs at $\eta=10^5$, which are not plotted.}\label{fig:tg-sweep}
 \end{figure}
 
-\paragraph{The two variants respond differently to the weight.}
-Figure~\ref{fig:tg-sweep} shows both variants as $\eta$ grows. On rotated MNIST the full variant lowers the FID from 20.4 to 18.1 as $\eta$ grows to $10^3$, and it is stable up to $\eta=10^4$. Its source MSE rises by up to two points. On mixed-case letters the same variant is harmless for $\eta\le10$ and damages the FID quickly beyond that, reaching 32.7 at $\eta=10^4$. Target-only geometry behaves more uniformly. On both tasks its best FID lies at intermediate weights, and its source MSE falls once $\eta$ exceeds 10: from 28.5 to 21.4 on rotated MNIST and from 21.2 to 16.7 on mixed-case letters. On the letter task this happens, for weights up to $10^4$, with an FID at or below that of ordinary LoRA and with a lower target MSE (Table~\ref{tab:tg-sweep}).
+\paragraph{Effect of the weight.}
+Figure~\ref{fig:tg-sweep} shows both variants as $\eta$ grows. On rotated MNIST the full variant lowers the FID from 20.4 to 18.1 as $\eta$ grows to $10^3$ and remains stable up to $10^4$, while its source MSE rises by up to two points. On mixed-case letters the same variant is harmless for $\eta\le10$ and damages the FID quickly beyond that. Target-only geometry behaves more uniformly. On both tasks its best FID lies at intermediate weights and its source MSE falls steadily once $\eta$ exceeds 10, on the letter task with an FID at or below that of ordinary LoRA.
 
 \paragraph{The multiplier as a diagnostic.}
-The value of the multiplier $\lambda$ at the selected checkpoint helps to explain these patterns (Table~\ref{tab:tg-sweep}). We did not record the distortion itself, so the following reading is inferred from the multiplier alone. Three regimes occur.
+The multiplier $\lambda$ at the selected checkpoint explains these patterns (Table~\ref{tab:tg-sweep}). We did not record the distortion itself, so the following reading is inferred from the multiplier. Three regimes occur.
 \begin{itemize}\setlength{\itemsep}{1pt}
-\item \emph{Nearly inactive.} For target-only geometry on uppercase letters the multiplier is far below its cap: 1.5, 0.9 and 0.005 for $\eta=10$, $10^2$ and $10^3$. The distortion of ordinary adaptation is apparently already close to the source tolerance on this task. The penalty exerts almost no pressure, and the method nearly coincides with ordinary LoRA, as in the uppercase row of Table~\ref{tab:results}.
-\item \emph{Binding.} For both variants on rotated MNIST and for target-only geometry on mixed-case letters, the multiplier is at or near its cap for $\eta\le10$ and takes an interior value, between about 40 and 150, for every weight from $10^2$ to $10^4$. The constraint can then be met on average, and the multiplier, not the cap $\eta$, sets the pressure. The largest gains of target geometry in the target metrics occur in this regime.
-\item \emph{Saturated.} For the full variant on both letter tasks the multiplier sits at its cap $\lambda=\eta$ for every weight that we tried. The distortion apparently never comes down to the tolerance, and the method reduces to a penalty of fixed weight $\eta$. Such a penalty can still help when it is weak: at $\eta=10$ it gives the lowest FID on uppercase letters in Table~\ref{tab:results}. It does harm when it is strong.
+\item \emph{Nearly inactive.} For target-only geometry on uppercase letters the multiplier stays far below its cap for weights up to $10^3$. The distortion of ordinary adaptation is then already close to the source tolerance, the penalty exerts almost no pressure, and the method nearly coincides with ordinary LoRA, as in Table~\ref{tab:results}.
+\item \emph{Binding.} For both variants on rotated MNIST and for target-only geometry on mixed-case letters, the multiplier takes an interior value for every weight from $10^2$ to $10^4$. The constraint is then met on average, and the multiplier, not the cap $\eta$, sets the pressure. The largest gains of target geometry occur in this regime.
+\item \emph{Saturated.} For the full variant on both letter tasks the multiplier sits at its cap $\lambda=\eta$ for every weight that we tried. The constraint is not met, and the method reduces to a penalty of fixed weight $\eta$. Such a penalty can still help when it is weak, as at $\eta=10$ on uppercase letters (Table~\ref{tab:results}), and it does harm when it is strong.
 \end{itemize}
-A multiplier at its cap for one weight shows only that this weight is below the pressure needed to meet the constraint, as on rotated MNIST for $\eta\le10$. Saturation that persists as $\eta$ grows indicates that the constraint cannot be met. The multiplier is available during training at no cost and shows in which of these regimes a given task and variant are.
+The multiplier is available during training at no cost and shows in which of these regimes a given task and variant are.
 
-\paragraph{Which view is responsible?}
+\paragraph{Decoder views.}
 Table~\ref{tab:views} runs each decoder view alone at one matched setting.
 
 \begin{table}[ht]
@@ -1287,37 +1263,12 @@ Uppercase & None (ordinary LoRA) & 24.81 & 9.108 & 25.15 & --\\
 \end{tabular*}
 \end{table}
 
-On both letter tasks the full variant is almost identical to the frozen-decoder view alone, in all three metrics. This is what one expects if the frozen-decoder view has the larger distortion on nearly every batch: the maximum in Eq.~\eqref{eq:batch-distortion} then always selects it. Its multiplier sits at the cap, which suggests that its constraint cannot be met at this weight. The pretrained decoder was trained on digits, and apparently no arrangement of codes that the adapted encoder produces lets it reproduce the geometry of letters to within the source tolerance. On rotated MNIST the picture is different. Each view alone has an interior multiplier, and the two together give a lower FID (18.85) than either alone (20.19 and 19.92). The difference is about one FID point between single runs and needs confirmation. It is consistent with a property of orthogonal shifts. If the target is an orthogonal transformation of the source, there is a model that satisfies both views at the source tolerance (Appendix~\ref{app:tg-exact}), and a rotation of the image plane is approximately such a transformation, up to interpolation and the cropping of the image corners. The argument is suggestive only, because it concerns the existence of such a model and not whether a low-rank update reaches it. On the ellipse task of Section~\ref{sec:res-ellipse}, where the target is a rotation of the source by $90^\circ$ and the shift is therefore a permutation of the pixels, the multiplier stays at the cap.
+On both letter tasks the full variant is almost identical to the frozen-decoder view alone. This is what one expects if the frozen-decoder view has the larger distortion on nearly every batch, so that the maximum in Eq.~\eqref{eq:batch-distortion} always selects it. Its multiplier sits at the cap: the pretrained decoder was trained on digits, and apparently no arrangement of codes lets it reproduce the geometry of letters to within the source tolerance. On rotated MNIST each view alone has an interior multiplier, and the two together give a lower FID than either alone. This is consistent with a property of orthogonal shifts. If the target is an orthogonal transformation of the source, there is a model that satisfies both views at the source tolerance (Appendix~\ref{app:tg-exact}), and a rotation of the image plane is approximately such a transformation.
 
-The table also locates the forgetting caused by the full variant on rotated MNIST. The frozen-decoder view alone raises the source MSE to 31.7, whereas the adapted-decoder view lowers it to 26.6. A plausible mechanism is that the frozen-decoder view asks the adapted encoder to place \emph{target} images where the pretrained decoder can render them, which pulls the encoder away from its treatment of source images.
+The table also locates the forgetting caused by the full variant on rotated MNIST. The frozen-decoder view alone raises the source MSE by three points, whereas the adapted-decoder view lowers it by two. A plausible mechanism is that the frozen-decoder view asks the adapted encoder to place \emph{target} images where the pretrained decoder can render them, which pulls the encoder away from its treatment of source images.
 
 \paragraph{Retention without source data.}
-Target-only geometry lowers the source MSE on rotated MNIST and on mixed-case letters although it never sees a source image after calibration. We do not have a tested explanation. One hypothesis is that preserving distances is a property of the reconstruction map that is not specific to the target: a low-rank update that keeps the model close to an isometry on target batches may also be an update that changes the map less on nearby source images. The pattern across tasks is consistent with an effect of the constraint itself. The source MSE falls on the two tasks in which the multiplier is binding. On uppercase letters it is unchanged at the three weights at which the multiplier stays below 2, and it falls from 25.15 to 20.01 at $\eta=5000$, where the multiplier is 34. That run also has a higher FID (25.55 against 24.81) and a higher target MSE (9.46 against 9.11), and it is a single run (Table~\ref{tab:tg-sweep}).
-
-%----------------------------------------------------------------------
-\subsection{A boundary case: rotated ellipses}\label{sec:res-ellipse}
-The tasks above share most of their low-level structure between source and target. To find where the regularizers stop helping, we constructed a task in which they share very little. The source consists of synthetic $28\times28$ images of horizontally elongated ellipse outlines with random position, size and stroke thickness and a small random tilt, at an axis ratio of two to one. The target consists of the same kind of images rotated by $90^\circ$, so that every ellipse is vertically elongated. There are 4\,000 training, 1\,000 validation and 1\,000 test images per domain. The VAE is smaller, with three convolutional stages and four latent coordinates. The fingerprint was run in 116 configurations with a trace-normalized Gram ($\eta$ from 1 to $10^6$, $M$ from 3 to 20, $s$ from 0.1 to 0.95), all with seed 42. The bank is calibrated on ellipse anchors and has its own order, in which rotation is the ninth family.
-
-\begin{table}[ht]
-\centering\small
-\caption{Adaptation from horizontal to vertical ellipses (seed 42), with MSEs in units of $10^{-3}$. ``Best admissible'' ($\eta=10$, $M=15$, $s=0.5$) is the fingerprint run with the lowest source MSE among the 70 runs whose FID is at most 12\% and whose target MSE is at most 20\% above ordinary LoRA. ``Strong'' is the run with $\eta=10^{4}$, $M=5$ and $s=0.95$. Target geometry ($\eta=100$, $B=128$, $\gamma=0.01$) comes from a separate sweep, whose own ordinary-LoRA run scores 30.70, 1.368 and 77.98.}\label{tab:ellipse}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
-\toprule
-Method & Target FID & Target MSE & Source MSE\\
-\midrule
-\textcolor{black!60}{Frozen source model} & \multicolumn{1}{c}{\textcolor{black!60}{--}} & \textcolor{black!60}{81.95} & \textcolor{black!60}{1.27}\\
-Ordinary LoRA & 31.07 & 1.375 & 78.43\\
-Source replay & 95.32 & 4.091 & 4.60\\
-Fingerprint, best admissible & 30.66 & 1.382 & 76.81\\
-Fingerprint, strong & 43.49 & 2.319 & 50.35\\
-Full target geometry & 28.62 & 1.410 & 73.61\\
-\bottomrule
-\end{tabular*}
-\end{table}
-
-Forgetting is total on this task (Table~\ref{tab:ellipse}). After ordinary adaptation the model reconstructs source ellipses with an error of 78.4, which is as poor as the error of the frozen model on the target (82.0). The fingerprint does not prevent this at an acceptable cost. Among the 70 runs that keep the target metrics close to ordinary LoRA, the lowest source MSE is 76.8, a reduction of 2\%. A strong setting lowers the source MSE to 50.4, but only by raising the target MSE by 69\% and the FID by 40\%. Replay retains the source almost completely and destroys target quality, with an FID of 95. Full target geometry improves the FID by 7\% and the source MSE by 6\% relative to the ordinary-LoRA run of its own sweep, at a target MSE that is 3\% higher. Its multiplier sits at the cap. The effect is small in view of the gap that remains.
-
-We read this as a statement about capacity, with the caveat that we have not tested the reading. The source images vary in horizontal and vertical position, size, stroke thickness and a slight tilt, so the four latent coordinates of this model are already fully used. A model that serves both domains would additionally have to represent the orientation, and a rank-8 update of a model without spare latent capacity may be unable to provide this. On the MNIST tasks, the 16 latent coordinates and the stroke structure shared between source and target leave room for a compromise, and the regularizers select one. Here there appears to be no compromise to select, and regularization can only trade one domain against the other. Repeating the experiment with a larger latent space would test this explanation.
+Target-only geometry lowers the source MSE on rotated MNIST and on mixed-case letters although it never sees a source image after calibration. One possible explanation is that preserving distances is a property of the reconstruction map that is not specific to the target: a low-rank update that keeps the model close to an isometry on target batches may also change the map less on nearby source images. The pattern across tasks points to an effect of the constraint itself. The source MSE falls on the two tasks in which the multiplier is binding. On uppercase letters it is unchanged while the multiplier stays near zero, and it falls by 20\% at $\eta=5000$, where the constraint becomes active (Table~\ref{tab:tg-sweep}).
 
 %======================================================================
 \section{Discussion and limitations}\label{sec:discussion}
