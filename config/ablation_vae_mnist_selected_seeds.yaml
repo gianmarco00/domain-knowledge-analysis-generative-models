@@ -22,6 +22,7 @@ selected_ablation:
       candidates:
         10: {study: ablations/vae_mnist_upper_emnist_target_geometry, model_id: '8e4775071d'}
         12: {study: ablations/vae_mnist_upper_emnist_target_geometry, model_id: '51a594cd3a'}
+        20: {study: ablations/vae_mnist_upper_emnist_output_gram, model_id: '365a5c30a5'}
     emnist:
       label: MNIST → EMNIST
       benchmark: {study: ablations/vae_mnist_emnist_target_geometry, model_id: '7a8f6b6d57'}
