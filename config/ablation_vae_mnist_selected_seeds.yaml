@@ -27,6 +27,6 @@ selected_ablation:
       label: MNIST → EMNIST
       benchmark: {study: ablations/vae_mnist_emnist_target_geometry, model_id: '7a8f6b6d57'}
       candidates:
-        14: {study: ablations/vae_mnist_emnist_output_gram, model_id: '8174623304'}
+        14: {study: ablations/vae_mnist_emnist_output_gram, model_id: '7ad12ad40b'}
         16: {study: ablations/vae_mnist_emnist_target_geometry, model_id: '45748f7543'}
         18: {study: ablations/vae_mnist_emnist_target_geometry, model_id: 'cb7e74907c'}

@@ -17,6 +17,8 @@ datasets/EMNIST/
 ablations/**/models/**/*.pt
 !ablations/vae_mnist_selected_seeds/**/models/**/*.pt
 
+ablations/vae_mnist_selected_seeds/results/sample_archive_images
+
 # Seed-42 checkpoints for the selected-seed configurations (runs 3, 6, 9, 10, 12, 14, 16, 18 + vanilla benchmarks)
 # Rotated MNIST: vanilla, 3, 6, 9
 !ablations/vae_mnist_target_geometry/models/target_geometry_ordinary_lora_seed_42_eta_0_B_0_08409eae5f/checkpoints/best.pt
